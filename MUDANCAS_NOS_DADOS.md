@@ -88,6 +88,10 @@ Use o `buoy_id` como chave, não o nome.
   período atual. Na estação 3, o 1º fundeio (dezembro de 2020, junto à Ilha do Pinguim) e um fundeio de 12 h da
   estação 32 (Trindade, 10/12/2022) tinham o ponto de referência errado; com o ponto corrigido, as posições desses
   fundeios passaram de flag 4 a flag 1. Ref. interna: sql/258.
+- **Estação 3 (SPOTTER ANTARTICA - 1):** o `local` passou de "Baía do Almirantado, Ilha do Rei George, Antártica" a
+  "Baía do Rei George, Ilha do Rei George, Antártica" (08/11/2026 20:28). Pelo GPS, o 1º fundeio foi na Baía do Rei
+  George, junto à Ilha do Pinguim, e o 2º a leste dela; nenhum na Baía do Almirantado, onde ficam as estações 24 e 33.
+  Ref. interna: sql/260.
 - **Derivadores encalhados: TSM da praia anulada em 16 derivadores** (08/11/2026 19:57), como já era no BD07 e no
   BD19: BX01, BX03, BX06, BX07, BX08, BX09, BX10, BX11, BX12, BX14, BX15, BX19, BX20, BD02, BD17 e BD18. Em
   `/v2/drifter/observations`, a TSM fica nula a partir do início do encalhe (o derivador parado a menos de 2 km da

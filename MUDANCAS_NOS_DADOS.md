@@ -49,9 +49,11 @@ Use o `buoy_id` como chave, não o nome.
   período em andamento aparece em `measured_positions` (`source` `gps_orbit`, centro da circunferência que a boia
   descreve em volta do peso).
 - **Posição das estações fundeadas passou ao centro medido** (aplicação única da regra acima, 08/11/2026 17:06). Muda
-  a `latitude`/`longitude` da estação em `/v2/buoys` e no período atual; as medições não mudam.
+  a `latitude`/`longitude` da estação em `/v2/buoys` e no período atual. Nas estações 38 e 45 muda também o raio do
+  alarme de deriva (`watch_circle_distance` em `/v2/buoys`): 38 de 2.000 para 200 m e 45 de 2.000 para 500 m; nas
+  demais o raio não muda. As medições não mudam.
 
-  | Estação | Deslocamento | Raio do alarme de deriva |
+  | Estação | Deslocamento | Raio do alarme de deriva (`watch_circle_distance`) |
   |---|---|---|
   | 2 (Bacia de Santos) | 954 m | 4.000 m |
   | 38 (Ponta do Ubu) | 147 m | 200 m (era 2.000 m) |
@@ -65,12 +67,32 @@ Use o `buoy_id` como chave, não o nome.
   O teste de localização do controle de qualidade de cada uma passou a usar o mesmo raio do alarme. Ref. interna:
   sql/252 e 253.
 - **Estação 49 (Porto de Maceió)** passou ao centro medido do fundeio de 05/11/2026 (08/11/2026 18:14): 47 m a
-  noroeste da posição planejada; raio do alarme de 200 m. Ref. interna: sql/254.
+  noroeste da posição planejada. O raio do alarme (`watch_circle_distance`) segue em 200 m, sem mudança. Ref. interna:
+  sql/254.
 - **Posição medida dos fundeios = posição do peso** (08/11/2026 18:38). Em `measured_positions`, a posição de cada
   trecho de fundeio com GPS passa a ser o centro da circunferência que a boia descreve em volta do peso (`source`
   `gps_orbit`, 101 trechos), no lugar da mediana das posições, que cai do lado para onde a corrente empurra a boia.
   Onde o ajuste da circunferência não é confiável (órbita irregular ou poucas posições), fica a mediana (`source`
-  `gps`, 35 trechos). As medições não mudam. Ref. interna: sql/255.
+  `gps`, 35 trechos). **Quem filtra `source == "gps"` precisa aceitar também `gps_orbit`:** as duas são posições
+  medidas (até esta data todo trecho medido vinha como `gps`). Com `gps_orbit`, `r50_m`/`r95_m` (e `uncertainty_m`,
+  igual ao `r95_m`) dão o tamanho da órbita em volta do peso, não o erro do centro. As medições não mudam. Ref.
+  interna: sql/255.
+- **Teste de localização só com a boia fundeada ou à deriva** (08/11/2026 19:57). As posições (`sensor_latitude`,
+  `sensor_longitude`) dos períodos de lançamento, recolhimento, transporte, testes, manutenção e falha de telemetria
+  passam a `aggregate_flag` 2 (não avaliado), como as demais variáveis desses períodos; antes eram comparadas com o
+  ponto da estação e saíam com flag 4. 18.584 posições
+  do histórico mudaram. Ref. interna: sql/257.
+- **Estações 17 (Fortaleza) e 3 (Antártica)**, ambas encerradas, passaram ao centro medido do último fundeio
+  (08/11/2026 19:57): a 17 de -3,2145 / -38,3987 para -3,2132 / -38,4329 (3,8 km a oeste, onde as duas boias de fato
+  ficaram); a 3 de -62,2095 / -58,2801 para -62,0691 / -57,7809. Muda a `latitude`/`longitude` em `/v2/buoys` e no
+  período atual. Na estação 3, o 1º fundeio (dezembro de 2020, junto à Ilha do Pinguim) e um fundeio de 12 h da
+  estação 32 (Trindade, 10/12/2022) tinham o ponto de referência errado; com o ponto corrigido, as posições desses
+  fundeios passaram de flag 4 a flag 1. Ref. interna: sql/258.
+- **Derivadores encalhados: TSM da praia anulada em 16 derivadores** (08/11/2026 19:57), como já era no BD07 e no
+  BD19: BX01, BX03, BX06, BX07, BX08, BX09, BX10, BX11, BX12, BX14, BX15, BX19, BX20, BD02, BD17 e BD18. Em
+  `/v2/drifter/observations`, a TSM fica nula a partir do início do encalhe (o derivador parado a menos de 2 km da
+  última posição por 24 h ou mais, a até 5 km da costa); as posições ficam. 1.384 valores, com até 35,7 °C (sol na
+  areia). Ref. interna: sql/259.
 
 ## 07/11/2026
 

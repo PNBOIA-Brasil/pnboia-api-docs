@@ -1,5 +1,9 @@
 # Política de compatibilidade
 
+Em vigor a partir de 08/11/2026. As entradas anteriores do [CHANGELOG.md](CHANGELOG.md) e de
+[MUDANCAS_NOS_DADOS.md](MUDANCAS_NOS_DADOS.md) foram registradas depois do fato, quando este repositório foi criado, e
+não seguiram estes prazos.
+
 ## Versões
 
 A API segue versionamento semântico (`MAJOR.MINOR.PATCH`):
@@ -33,7 +37,10 @@ Cada versão em produção vira uma Release deste repositório e uma entrada no 
 ## O que esperamos de quem integra
 
 - Use o `buoy_id` (e, nos veículos, o `registry_id`) como chave. Os nomes das estações podem mudar.
-- Leia o JSON tolerando campos novos; campos nulos vêm omitidos, não como `null`.
+- Leia o JSON tolerando campos novos, e trate campo ausente e campo `null` da mesma forma: a maioria das rotas omite
+  os campos nulos, mas algumas os enviam como `null`.
+- Trate sem quebrar um valor de enumeração que você não conhece (por exemplo, `measured_positions[].source` ganhou
+  `gps_orbit` em 08/11/2026).
 - Leia CSV pelo nome da coluna, não pela posição.
 - Confira os cabeçalhos `X-Data-Resolution` e `X-Data-Periods`: dizem que resolução e que períodos foram entregues.
 - Siga as Releases deste repositório (Watch > Custom > Releases).

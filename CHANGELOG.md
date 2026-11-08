@@ -1,8 +1,23 @@
 # Mudanças da API
 
 Uma entrada por versão, a mais nova primeiro. A data é a da versão. Mudanças nos **dados** (estações divididas,
-correções, requalificações) ficam em [MUDANCAS_NOS_DADOS.md](MUDANCAS_NOS_DADOS.md). A versão em produção também
-responde em `GET https://api-boias.remobs.com.br/changelog` e aparece em `/openapi.json` (`info.version`).
+correções, requalificações) ficam em [MUDANCAS_NOS_DADOS.md](MUDANCAS_NOS_DADOS.md). Desde a 2.30.1,
+`GET https://api-boias.remobs.com.br/changelog` devolve este mesmo arquivo; a versão em produção aparece em
+`/openapi.json` (`info.version`).
+
+## 2.30.1 (08/11/2026)
+
+- Datas em `start_date`/`end_date`: além de `YYYY-MM-DD` e `YYYY-MM-DDTHH:MM:SS`, passam a ser aceitos frações de
+  segundo, o sufixo `Z`, um fuso `+HH:MM`/`-HH:MM` (convertido para UTC) e o espaço no lugar do `T`
+  (`2026-11-05 12:00:00`, a forma em que a API devolve as datas). Antes essas formas davam `422`. As formas já aceitas
+  não mudam, e uma janela com início depois do fim continua devolvendo `200` sem dados.
+- `GET /changelog` e a seção changelog do `/docs` passam a mostrar este arquivo.
+- Descrições no `/docs`: `source` de `measured_positions` lista os cinco valores (`gps_orbit`, `gps`,
+  `planned_verified`, `planned_launch_fix`, `planned_unverified`); `kind`, `drogue` e `drogue_depth_m` dos derivadores
+  explicam que todos são SVP e que `drogue` separa os com âncora dos sem âncora. O filtro `kind` aceita os mesmos
+  valores de antes.
+- Rotas internas da equipe deixam de aparecer no `/docs` e no `/openapi.json`. Nada muda nas rotas documentadas.
+- Tutoriais PT 1.24 / EN 1.21.
 
 ## 2.30.0 (27/10/2026)
 
@@ -43,11 +58,11 @@ responde em `GET https://api-boias.remobs.com.br/changelog` e aparece em `/opena
 
 ## 2.25.0 (19/10/2026)
 
-- Rotas `/v2/hydro/*` (hidrografia de comissões, CTD e XBT). Uso interno da equipe.
+- Rotas internas da equipe. Nada muda para quem usa a API.
 
 ## 2.24.0 (19/10/2026)
 
-- Rotas `/v2/tracker/*` (rastreadores das boias). Uso interno da equipe.
+- Rotas internas da equipe. Nada muda para quem usa a API.
 
 ## 2.23.2 (18/10/2026)
 
@@ -100,8 +115,9 @@ responde em `GET https://api-boias.remobs.com.br/changelog` e aparece em `/opena
   sailbuoy diz que o vento vem normalizado a 10 m.
 - `sensor_latitude` e `sensor_longitude` saem dos catálogos de glider e sailbuoy (nessas plataformas a posição é
   coluna de cada observação).
-- `variable` passa a ser validado contra o catálogo da plataforma: nome de outra plataforma responde `404` apontando
-  o catálogo certo.
+- `variable` de `/v2/{moored,glider,sailbuoy}/observations` passa a ser validado contra o catálogo da plataforma: nome
+  de outra plataforma responde `404` apontando o catálogo certo (`/v2/moored/timeseries` e `/v2/moored/latest` seguem
+  conferindo contra o catálogo global).
 
 ## 2.17.0 (10/08/2026)
 
@@ -118,6 +134,10 @@ responde em `GET https://api-boias.remobs.com.br/changelog` e aparece em `/opena
 - `/v2/sailbuoy/observations`: campo `sensor` em cada linha e filtro `sensor=`.
 - Correções: posição nula congelada em linhas do `csv_wide`; coordenadas NaN no NetCDF de trajetória; posição do
   `csv_wide` do sailbuoy fixada no datalogger.
+
+## 2.15.2 (27/07/2026)
+
+- Interna: medição do tempo de resposta e da disponibilidade do servidor. Nada muda nas rotas nem nas respostas.
 
 ## 2.15.0 e 2.15.1 (22/07/2026)
 
@@ -202,5 +222,4 @@ responde em `GET https://api-boias.remobs.com.br/changelog` e aparece em `/opena
 
 Versões 1.x: a API antiga `/v1` (tabelas por tipo de boia, autenticação por `?token=`), o login pelo controle de
 usuários (JWT, 1.1 a 1.4), as primeiras rotas `/v1/reform` (1.7.0, 03/05/2026), os formatos `csv_wide`, `netcdf` e
-`html` (1.9 e 1.10), as fichas de metadados (1.12 e 1.13), os flutuadores Argo (1.14) e o alias `/v2` (1.15). O
-histórico detalhado está em `GET https://api-boias.remobs.com.br/changelog`.
+`html` (1.9 e 1.10), as fichas de metadados (1.12 e 1.13), os flutuadores Argo (1.14) e o alias `/v2` (1.15).

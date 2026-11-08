@@ -1,8 +1,8 @@
 # Tutorial de Uso da API REMObs (com autenticação JWT)
 
-**Versão do documento:** 1.23  ·  **Data:** 2026-10-27  ·  **Contato:** equipe REMObs (pelas issues do repositório público de documentação da API)
+**Versão do documento:** 1.24  ·  **Data:** 2026-11-08  ·  **Contato:** equipe REMObs (pelas issues do repositório público de documentação da API)
 
-> Cópia pública deste tutorial, publicada no repositório de documentação da API: endereço público do servidor de dados e sem as seções de uso interno da equipe (rastreadores VTS e hidrografia de comissões).
+> Cópia pública deste tutorial, publicada no repositório de documentação da API (endereço público do servidor de dados, sem as seções de uso interno da equipe). Escrita para a API **2.30.1**; onde a 2.30.0 se comporta de outro jeito, o texto diz.
 
 > Os blocos "Resposta resumida" ao longo deste documento são exemplos **abreviados**, mostram os campos principais, não todos. A documentação interativa e completa de cada rota (com botão para testar cada chamada) fica em `/docs` no próprio servidor.
 
@@ -15,7 +15,7 @@ O foco deste documento é cobrir as rotas de:
 - `glider`: gliders subaquáticos
 - `sailbuoy`: sailbuoys de superfície
 - `argo`: flutuadores ARGO
-- `drifter` - derivadores de superfície (iSphere e SVP)
+- `drifter` - derivadores de superfície (SVP, com e sem âncora de arrasto)
 - `public` - estações fundeadas para mapas públicos (a única rota sem token)
 
 ## Início rápido (3 passos)
@@ -193,10 +193,10 @@ JWTs têm vida curta (~1 hora). Uma resposta `401 Unauthorized` indica token inv
 
 Ter um token válido (passar pela autenticação) **não** é o mesmo que ter acesso a tudo. A autorização é granular:
 
-- **Permissão por plataforma.** Cada família exige uma permissão específica: `/v2/moored` e `/v2/buoys` → `buoys:read`; `/v2/glider` → `glider:read`; `/v2/sailbuoy` → `sailbuoy:read`; `/v2/argo` → `argos:read` (desde a 2.20.1); `/v2/drifter` → `derivadores:read` (desde a 2.21.0); `/v2/tracker` → role `piloto` ou `admin`, ou `trackers:read`, e só com login do controle de usuários (desde a 2.24.0, uso interno); `/v2/hydro` → as mesmas regras, com `hydro:read` (desde a 2.25.0). Já **`/v2/variables` exige apenas um token válido** (catálogo compartilhado), e **`/public/*` não exige token**. No ARGO e nos derivadores, as roles `argo` e `derivadores` (respectivamente) também dão acesso; não há escopo por flutuador ou por derivador. A permissão é satisfeita por qualquer um destes no token: o coringa `*`, a role `admin`/`superuser`, a permissão exata (`buoys:read` etc.) ou um escopo `read`/`*` em `api_permitidas` para aquele `api_code`. Faltando isso → **403**.
-- **Escopo por recurso (ID).** Um token pode ser limitado a um subconjunto de boias/missões via `resource_access.<api_code>.read` (com `all: true` para tudo, ou uma lista `ids` para boias / `mission_ids` para glider/sailbuoy). Pedir um `buoy_id`/`registry_id` fora do conjunto permitido → **403**. Por isso o passo 2 do "Fluxo recomendado" diz "descobrir os `buoy_id` que o token pode acessar": a lista pode ser menor que a frota total.
+- **Permissão por plataforma.** Cada família exige uma permissão específica no token: `/v2/moored` e `/v2/buoys` → `buoys:read`; `/v2/glider` → `glider:read`; `/v2/sailbuoy` → `sailbuoy:read`; `/v2/argo` → `argos:read` (desde a 2.20.1); `/v2/drifter` → `derivadores:read` (desde a 2.21.0). Já **`/v2/variables` exige apenas um token válido** (catálogo compartilhado), e **`/public/*` não exige token**. No ARGO e nos derivadores não há escopo por flutuador ou por derivador. A equipe REMObs define as permissões do seu usuário ao criar a conta; uma rota que o token não pode ler → **403**.
+- **Escopo por recurso (ID).** Um token pode ser limitado a um subconjunto de boias/missões. Pedir um `buoy_id`/`registry_id` fora do conjunto permitido → **403**. Por isso o passo 2 do "Fluxo recomendado" diz "descobrir os `buoy_id` que o token pode acessar": a lista pode ser menor que a frota total.
 
-> **Boias com `open_data = FALSE` (acesso restrito).** Algumas boias (ex.: o protótipo SIODOC da Marinha) não são públicas. Para um token **não-admin**: em `/v2/moored/timeseries|observations|adcp|data|metadata`, uma boia restrita retorna **403** (e uma boia inexistente, **404**, são situações distintas); já `/v2/buoys` e `/v2/moored/latest` simplesmente **filtram** essas boias da lista (elas "somem" em vez de dar erro). Admins veem tudo. Exceção (desde a 2.30.0): as bancadas de testes do pátio do CHM (`buoy_id` 100 em diante) também aparecem, nas mesmas rotas, para quem tem a permissão `buoys:benches:read`, dada aos perfis de dados integrais; as demais boias restritas continuam só para admin.
+> **Boias com `open_data = FALSE` (acesso restrito).** Algumas boias (ex.: o protótipo SIODOC da Marinha) não são públicas. Para um token **não-admin**: em `/v2/moored/timeseries|observations|adcp|data|metadata`, uma boia restrita retorna **403** (e uma boia inexistente, **404**, são situações distintas); já `/v2/buoys` e `/v2/moored/latest` simplesmente **filtram** essas boias da lista (elas "somem" em vez de dar erro). Admins veem tudo. Exceção (desde a 2.30.0): as bancadas de testes do pátio do CHM (`buoy_id` 100 em diante) também aparecem, nas mesmas rotas, para quem tem a permissão `buoys:benches:read` (concedida junto com o acesso aos dados integrais); as demais boias restritas continuam só para a equipe.
 
 ## Qualificação dos dados com QARTOD
 
@@ -320,7 +320,8 @@ O catálogo de variáveis é compartilhado por todas as plataformas.
 > plataforma", use os catálogos por plataforma: `/v2/moored/variables`, `/v2/glider/variables`
 > ou `/v2/sailbuoy/variables`, cada um já devolve o próprio escopo **+ `shared` + `platform`**.
 >
-> O escopo **`platform`** reúne a telemetria de housekeeping comum a todas as plataformas, > incluindo **`sensor_latitude` / `sensor_longitude`**, o fix de GPS da própria plataforma a cada
+> O escopo **`platform`** reúne a telemetria de housekeeping comum a todas as plataformas,
+> incluindo **`sensor_latitude` / `sensor_longitude`**, o fix de GPS da própria plataforma a cada
 > transmissão (ver *[Posição por instante](#posição-por-instante-sensor_latitude--sensor_longitude)*),
 > além de `battery_voltage`, `panel_voltage`, `supply_voltage`, `battery_power`,
 > `datalogger_temperature`, `platform_internal_humidity`, `gps_speed`, `gps_heading`, `gps_height`,
@@ -396,9 +397,11 @@ ar, onda…) e as `platform` (posição GPS, baterias…).
 
 #### Posição por instante (`sensor_latitude` / `sensor_longitude`)
 
-O bloco `station` das respostas de `/moored/*` traz a **posição registrada da estação**, um atributo
-**fixo** do fundeio, atualizado apenas em (re)lançamento. Ele **não** varia com a janela consultada:
-serve para identificar e posicionar a estação no mapa.
+O bloco `station` das respostas de `/moored/*` (e `latitude`/`longitude` em `/v2/buoys`) traz a **posição de
+referência da estação**, definida por uma regra: no fundeio é o **ponto planejado**; quando a boia completa **3 dias
+de dados** no local, passa, uma única vez, ao **centro medido da órbita** (o peso do fundeio, o mesmo ponto que
+`measured_positions` informa com `source: "gps_orbit"`, ver a rota de metadados); daí em diante fica **fixa até o fim
+do fundeio**. Ela **não** varia com a janela consultada: serve para identificar e posicionar a estação no mapa.
 
 A **posição a cada instante** (o fix de GPS da própria boia em cada transmissão, com as
 microvariações do *watch circle*) está disponível como duas variáveis normais do catálogo:
@@ -457,15 +460,15 @@ curl -X GET "$BASE/v2/buoys?status=true" -H "Authorization: Bearer $TOKEN"
     "id": 43,
     "name": "METOCEAN FOZ DO AMAZONAS - AX26",
     "buoy_type": "BMOBR",
-    "latitude": 4.0388,
-    "longitude": -47.7177,
+    "latitude": 4.0416,
+    "longitude": -47.7224,
     "water_depth": 2258.0,
     "status": true,
     "mode": "FUNDEADA",
     "local": "Campo Morfo, AP",
     "metarea_section": "H",
-    "watch_circle_distance": 3000,
-    "last_date_time": "2026-05-31T22:00:00",
+    "watch_circle_distance": 2000,
+    "last_date_time": "2026-11-08 17:00:00",
     "wmo_number": "3101720"
   }
 ]
@@ -481,7 +484,7 @@ curl -X GET "$BASE/v2/buoys?status=true" -H "Authorization: Bearer $TOKEN"
 >
 > `wmo_number` é o identificador WMO da boia (descritor BUFR `0 01 087`), presente **apenas** quando registrado; boias sem esse número não geram BUFR (`422`). Combine com `?status=true` para ver, a qualquer momento, quais boias ativas estão prontas para o GTS.
 >
-> `watch_circle_distance` é o raio do *watch circle* (geocerca) da boia, em metros, usado principalmente pelo dashboard para desenhar o círculo de fundeio.
+> `watch_circle_distance` é o raio do *watch circle* (geocerca, o alarme de deriva) da boia, em metros, em volta da posição de referência da estação; o dashboard o usa para desenhar o círculo de fundeio.
 >
 > Na visão pública (`X-Data-Periods: public`), `last_date_time` é o horário do último dado **de um período público**: para uma estação que está agora em outro modo (ex.: `MANUTENCAO`), é o fim do seu último período `FUNDEADA`/`DERIVA`, ou vazio se nunca teve um. Ver "Períodos públicos e internos".
 
@@ -494,7 +497,7 @@ curl -X GET "$BASE/v2/buoys?status=true" -H "Authorization: Bearer $TOKEN"
 **Parâmetros de query:**
 
 - `buoy_id` (obrigatório): ID da boia
-- `start_date`: data inicial em ISO 8601 (default: `agora − 10 dias`)
+- `start_date`: data inicial em UTC (formas aceitas em "Observações importantes"; default: `agora − 10 dias`, contado a partir de agora mesmo quando `end_date` está no passado: envie as duas datas)
 - `end_date`: data final em ISO 8601 (default: `agora`)
 - `variables`: lista de `short_name` separados por vírgula (filtra subconjunto; default: todas)
 - `register_id` (opcional): restringe a uma implantação específica; por padrão a resposta cobre **todas** as implantações da janela e mescla deployments consecutivos do mesmo sensor físico numa série contínua. Na visão pública, um `register_id` de um período fora dela retorna `404`, igual a um inexistente (ver "Períodos públicos e internos")
@@ -523,8 +526,8 @@ curl -X GET "$BASE/v2/moored/data?buoy_id=43&start_date=2026-08-01&end_date=2026
   "station": {
     "buoy_id": 43,
     "name": "METOCEAN FOZ DO AMAZONAS - AX26",
-    "latitude": 4.0388,
-    "longitude": -47.7177
+    "latitude": 4.0416,
+    "longitude": -47.7224
   },
   "period": {
     "start": "2026-08-01T00:00:00",
@@ -575,7 +578,7 @@ curl -X GET "$BASE/v2/moored/data?buoy_id=43&start_date=2026-08-01&end_date=2026
 
 - `buoy_id` (obrigatório): ID da boia
 - `variable` (obrigatório): `short_name` da variável
-- `start_date`: ISO 8601 (default: `agora − 10 dias`)
+- `start_date`: UTC, formas aceitas em "Observações importantes" (default: `agora − 10 dias`, contado a partir de agora mesmo quando `end_date` está no passado)
 - `end_date`: ISO 8601 (default: `agora`)
 - `depth`: filtra para uma profundidade específica (m), útil para bins de ADCP
 - `limit`: número máximo de linhas (`1`-`10000`; sem default, retorna toda a janela). Um valor **acima de 10000 é rejeitado com `422`** (não é clampado silenciosamente).
@@ -692,9 +695,9 @@ curl -X GET "$BASE/v2/moored/latest?variable=sea_surface_temperature" -H "Author
     "buoy_id": 43,
     "buoy_name": "METOCEAN FOZ DO AMAZONAS - AX26",
     "buoy_type": "BMOBR",
-    "latitude": 4.0388,
-    "longitude": -47.7177,
-    "date_time": "2026-05-31T22:00:00",
+    "latitude": 4.0416,
+    "longitude": -47.7224,
+    "date_time": "2026-05-31 22:00:00",
     "value": 22.4,
     "variable_units": "°C",
     "depth": null,
@@ -777,12 +780,12 @@ curl -X GET "$BASE/v2/moored/metadata?buoy_id=43&register_id=424" -H "Authorizat
     "name": "METOCEAN FOZ DO AMAZONAS - AX26",
     "situacao": "FUNDEADA",
     "status": true,
-    "last_date_time": "2026-05-31 22:00:00",
-    "latitude": 4.0388,
-    "longitude": -47.7177,
+    "last_date_time": "2026-11-08 17:00:00",
+    "latitude": 4.0416,
+    "longitude": -47.7224,
     "local": "Campo Morfo, AP",
-    "mooring_depth_m": 200.0,
-    "generated_at": "2026-05-31 22:10:00 UTC"
+    "mooring_depth_m": 2258.0,
+    "generated_at": "2026-11-08 18:58:37 UTC"
   },
   "hull": {
     "manufacturer": "AXYS",
@@ -801,19 +804,20 @@ curl -X GET "$BASE/v2/moored/metadata?buoy_id=43&register_id=424" -H "Authorizat
      "parameters": [{"short_name": "wind_speed", "long_name": "Wind Speed", "units": "m/s", "cf_standard_name": "wind_speed"}, "…"]}
   ],
   "operating_history": [
+    "…",
     {
-      "period": 1,
+      "period": 5,
+      "register_id": 505,
+      "name": "METOCEAN FOZ DO AMAZONAS - AX26",
       "mode": "FUNDEADA",
-      "start_date": "2024-06-01",
-      "end_date": null,
-      "duration_days": 365,
+      "start_date": "2026-07-14",
       "current": true,
-      "depth_m": 200.0,
-      "latitude": 4.0388,
-      "longitude": -47.7177,
+      "depth_m": 2258.0,
+      "latitude": 4.0416,
+      "longitude": -47.7224,
       "measured_positions": [
-        {"start_date": "2026-07-14 12:30:00", "latitude": 4.0499, "longitude": -47.72582,
-         "r50_m": 696.0, "r95_m": 2014.0, "n_fixes": 2105, "source": "gps", "uncertainty_m": 2014.0}
+        {"start_date": "2026-07-14 12:30:00", "latitude": 4.04159, "longitude": -47.72239,
+         "r50_m": 1166.0, "r95_m": 1311.0, "n_fixes": 2118, "source": "gps_orbit", "uncertainty_m": 1311.0}
       ],
       "sensor_config": [
         {"sensor": "Weather Station Gill Maximet Gmx551", "height_m": 3.82},
@@ -829,18 +833,28 @@ curl -X GET "$BASE/v2/moored/metadata?buoy_id=43&register_id=424" -H "Authorizat
 }
 ```
 
-> **Posição de cada período (v2.27.0).** Cada item de `operating_history` traz
-> `latitude`/`longitude` (a posição registrada do período: planejada ou do
-> lançamento) e `measured_positions`, a posição **medida** do fundeio, por trecho
-> estável (um fundeio que saltou tem mais de um trecho). Com `source: "gps"`, o
-> ponto é a mediana robusta das posições GPS do trecho, `n_fixes` é quantas
-> entraram e `r50_m`/`r95_m` são os raios que contêm 50% e 95% delas. Sem GPS, a
-> posição registrada com o grau de confiança: `planned_launch_fix` (posição do
-> lançamento), `planned_verified` (planejada, conferida) ou `planned_unverified`
-> (planejada, não conferida), com `uncertainty_m` quando conhecido. A lista fica
-> vazia nos períodos que não são `FUNDEADA` e num fundeio recente, até o próximo
-> cálculo. Serve para comparar os fundeios de uma estação, por exemplo para avaliar
-> se podem ser tratados como um único ponto. A renderização `.txt` não muda.
+> **Posição de cada período (v2.27.0; `gps_orbit` desde 08/11/2026).** Cada item de `operating_history` traz
+> `latitude`/`longitude` (a posição registrada do período: planejada ou, depois da regra de "Posição por instante",
+> o centro medido) e `measured_positions`, a posição **medida** do fundeio, por trecho estável (um fundeio que saltou
+> tem mais de um trecho). O campo `source` diz como cada ponto foi obtido:
+>
+> | `source` | Significado |
+> |---|---|
+> | `gps_orbit` | **Medida.** O peso do fundeio: o centro da circunferência que a boia descreve em volta dele, por ajuste robusto de círculo às posições GPS do trecho. É o caso normal (101 dos 136 trechos com GPS em 08/11/2026). |
+> | `gps` | **Medida.** Mediana robusta das posições GPS do trecho, usada quando o ajuste da circunferência não é confiável (órbita irregular ou poucas posições). A mediana cai do lado para onde a corrente empurra a boia. |
+> | `planned_verified` | Não medida (trecho sem GPS): posição planejada, conferida. |
+> | `planned_launch_fix` | Não medida: posição anotada no lançamento. |
+> | `planned_unverified` | Não medida: posição planejada, não conferida. |
+>
+> **Trate `gps_orbit` e `gps` igualmente como posições medidas** (até 08/11/2026 todo trecho medido era `gps`;
+> código que filtra `source == "gps"` precisa aceitar também `gps_orbit`) e leia qualquer valor que você não conheça
+> como não medido. Com fonte GPS, `n_fixes` é quantas posições entraram e `r50_m`/`r95_m` são os raios, em volta do
+> ponto, que contêm 50% e 95% delas; com `gps_orbit` as posições ficam sobre a circunferência, então esses raios dão o
+> tamanho da órbita (o quanto a boia se afasta do peso, cerca de 1,2 km na estação 43), não o erro do centro.
+> `uncertainty_m` repete o `r95_m` nas fontes GPS e, em `planned_launch_fix`/`planned_verified`, é o erro estimado,
+> quando conhecido. A lista fica vazia nos períodos que não são `FUNDEADA` e num fundeio recente, até o próximo
+> cálculo. Serve para comparar os fundeios de uma estação, por exemplo para avaliar se podem ser tratados como um
+> único ponto. A renderização `.txt` não muda.
 
 > **Parâmetros agrupados por sensor (v2.11.x).** `parameters_by_sensor` lista,
 > para cada sensor, as variáveis que ele produz na **configuração atual** (o
@@ -1249,7 +1263,7 @@ curl -X GET "$BASE/v2/sailbuoy/metadata?registry_id=15" -H "Authorization: Beare
 
 ### Argo
 
-As rotas `/v2/argo/*` expõem a frota de flutuadores ARGO da Marinha do Brasil (NKE ARVOR). Desde a versão 2.20.1 elas exigem a permissão `argos:read` (ou a role `argo`); um token válido sem ela recebe `403`. A permissão vale para a frota inteira: não há escopo por flutuador.
+As rotas `/v2/argo/*` expõem a frota de flutuadores ARGO da Marinha do Brasil (NKE ARVOR). Desde a versão 2.20.1 elas exigem a permissão `argos:read`; um token válido sem ela recebe `403`. A permissão vale para a frota inteira: não há escopo por flutuador.
 
 > **QC e modos de dado no ARGO.** O ARGO **não** usa QARTOD: `max_flag`, `aggregate_flag` e `qc_tests` **não se aplicam** a estas rotas. Em vez disso, cada campo carrega o seu próprio flag na escala QC do Argo (0-9): `position_qc` e `date_qc` na trajetória; `pressure_qc`, `temperature_qc` e `salinity_qc` nos níveis do perfil. Cada perfil/nível também traz `data_mode`: **`R`** (real-time), **`A`** (real-time ajustado) ou **`D`** (delayed-mode, com QC de modo retardado), use-o para saber a maturidade do dado.
 
@@ -1389,7 +1403,7 @@ curl -X GET "$BASE/v2/argo/floats/5907207/profiles/2?direction=A" -H "Authorizat
 
 ### Derivadores (drifters)
 
-As rotas `/v2/drifter/*` expõem a frota de derivadores de superfície rastreados pelo OceanTrack (Iridium): **iSphere** (de superfície) e **SVP** (com âncora de arrasto a 15 m). Desde a versão 2.21.0 elas exigem a permissão `derivadores:read` (ou a role `derivadores`); um token válido sem ela recebe `403`. A permissão vale para a frota inteira: não há escopo por derivador.
+As rotas `/v2/drifter/*` expõem a frota de derivadores de superfície rastreados pelo OceanTrack (Iridium): **40 derivadores SVP da MetOcean**, lançados em pares: **20 com âncora de arrasto** (*drogue*) centrada a **15 m** (`BD01` a `BD20`) e **20 sem âncora** (`BX01` a `BX20`). O `kind` é sempre `SVP`; o que os distingue é `drogue` (`true`/`false`) e `drogue_depth_m` (`15` nos com âncora, ausente nos demais). Um derivador com âncora acompanha a corrente a cerca de 15 m; um sem âncora acompanha a camada de superfície e sente mais o vento, então não misture os dois ao estimar correntes. Desde a versão 2.21.0 estas rotas exigem a permissão `derivadores:read`; um token válido sem ela recebe `403`. A permissão vale para a frota inteira: não há escopo por derivador.
 
 > **Sem QARTOD.** As observações de derivadores **não** passam pelo controle de qualidade QARTOD: não há `aggregate_flag`, `qc_tests` nem `max_flag` nestas rotas. Trate os valores como dado bruto de telemetria.
 
@@ -1401,12 +1415,12 @@ As rotas `/v2/drifter/*` expõem a frota de derivadores de superfície rastreado
 
 **Parâmetros de query:**
 
-- `kind` (opcional): `iSphere` ou `SVP`
+- `kind` (opcional): `SVP`, o único valor (devolve a frota inteira); para separar os derivadores com âncora dos sem âncora, use o campo `drogue` de cada item
 - `status` (opcional): `ativa` (transmitiu dentro de `active_hours`), `silenciada` (já transmitiu, mas não dentro de `active_hours`) ou `sem_dados` (nunca transmitiu)
 - `active_only` (opcional): se `true`, só os que transmitiram dentro de `active_hours` (default `false`)
 - `active_hours` (opcional): limiar, em horas, para considerar o derivador ativo (default `72`, de `1` a `8760`)
 
-**Campos de cada item:** `device_id`, `name`, `imei`, `wmo`, `wigos_id`, `kind`, `drogue`, `drogue_depth_m`, `deploy_date`, `deploy_vessel`, `deploy_datetime_utc`, `deploy_latitude`, `deploy_longitude`, `last_date_time`, `last_latitude`, `last_longitude`, `status` e `is_active`. Campos sem valor são omitidos do JSON.
+**Campos de cada item:** `device_id`, `name`, `imei`, `wmo`, `wigos_id`, `kind`, `drogue`, `drogue_depth_m`, `deploy_date`, `deploy_vessel`, `deploy_datetime_utc`, `deploy_latitude`, `deploy_longitude`, `last_date_time`, `last_latitude`, `last_longitude`, `status` e `is_active`. Campos sem valor são omitidos do JSON (ex.: `drogue_depth_m` nos derivadores sem âncora).
 
 **Exemplo:**
 
@@ -1463,7 +1477,7 @@ Um `device_id` inexistente retorna `404`.
 
 **Nunca traz medições.** Para dados, use as rotas `/v2/moored/*` com token. A lista também segue as mesmas regras de visibilidade de `/v2/buoys` para um usuário comum: estações restritas (`open_data = false`) não aparecem.
 
-**Campos de cada item:** `id` (o mesmo `buoy_id` das demais rotas), `name`, `local`, `latitude`, `longitude`, `mode` (`FUNDEADA`, `LANCAMENTO`, `MANUTENCAO`, `INOPERANTE`, `GAP`, `TESTES`, `DERIVANDO`), `buoy_type`, `project` (`PNBOIA` ou `REMOBS`), `deploy_date` (`YYYY-MM-DD`), `water_depth` (m) e `last_date_time` (ISO 8601 em UTC, **com** o sufixo `Z`).
+**Campos de cada item:** `id` (o mesmo `buoy_id` das demais rotas), `name`, `local`, `latitude`, `longitude`, `mode` (o modo atual da estação, com as mesmas palavras dos períodos em "Períodos públicos e internos": `FUNDEADA`, `DERIVA`, `LANCAMENTO`, `RECOLHIMENTO`, `MANUTENCAO`, `TESTES`, `GAP`, `INOPERANTE`, `TRANSPORTE`), `buoy_type`, `project` (`PNBOIA` ou `REMOBS`), `deploy_date` (`YYYY-MM-DD`), `water_depth` (m) e `last_date_time` (ISO 8601 em UTC, **com** o sufixo `Z`).
 
 **Exemplo:**
 
@@ -1479,8 +1493,8 @@ curl -X GET "$BASE/public/moored/stations"
     "id": 43,
     "name": "METOCEAN FOZ DO AMAZONAS - AX26",
     "local": "Campo Morfo, AP",
-    "latitude": 4.0388,
-    "longitude": -47.7177,
+    "latitude": 4.0416,
+    "longitude": -47.7224,
     "mode": "FUNDEADA",
     "buoy_type": "BMOBR",
     "project": "REMOBS",
@@ -1578,15 +1592,15 @@ Um fluxo comum de integração é:
 
 ## Observações importantes
 
-- As datas devem ser enviadas preferencialmente em ISO 8601, tanto `YYYY-MM-DD` quanto `YYYY-MM-DDTHH:MM:SS` são aceitos. Todos os timestamps de resposta são UTC, sem sufixo de fuso. Nas respostas, o `date_time` das observações usa **espaço** como separador (`YYYY-MM-DD HH:MM:SS`); já os campos `period.start` e `period.end` usam **`T`** (`2026-08-10T00:00:00`). Um parser de datas deve aceitar as duas formas.
-- **Campos nulos são omitidos do JSON, não vêm como `null`.** A serialização descarta chaves nulas: em uma observação de superfície a chave `depth` simplesmente **não existe**, em vez de aparecer como `"depth": null`. O mesmo vale para `adjusted_value` quando não há correção. Em Python, use `linha.get("depth")` e não `linha["depth"]`, que levanta `KeyError`. Nos formatos `csv`/`csv_wide` a coluna existe e vem vazia.
+- **Datas na consulta** (`start_date`, `end_date`) são em UTC. Aceitas: `YYYY-MM-DD` (meia-noite) e `YYYY-MM-DDTHH:MM:SS`. **A partir da 2.30.1**, também: frações de segundo (`2026-11-05T12:00:00.250`), o sufixo `Z` (`2026-11-05T12:00:00Z`, o que o `toISOString()` do JavaScript produz), um fuso `+HH:MM`/`-HH:MM`, convertido para UTC (`2026-11-05T09:00:00-03:00` é 12:00 UTC; escreva o `+` como `%2B` na URL) e um espaço no lugar do `T` (`2026-11-05 12:00:00`, a forma do `date_time` nas respostas). Até a 2.30.0 essas formas dão `422` (`Invalid date format`); qualquer outra forma dá `422` em todas as versões. Uma janela com início depois do fim não é erro: devolve `200` sem dados. Nas rotas de boias fundeadas, o início default é `agora − 10 dias` mesmo quando `end_date` está no passado: envie as duas datas. Todos os timestamps de resposta são UTC, sem sufixo de fuso (exceto o `last_date_time` de `/public/moored/stations`, que traz `Z`). Nas respostas, o `date_time` das observações usa **espaço** como separador (`YYYY-MM-DD HH:MM:SS`); já os campos `period.start` e `period.end` usam **`T`** (`2026-08-10T00:00:00`). Um parser de datas deve aceitar as duas formas.
+- **Campo ausente e campo `null` significam a mesma coisa; aceite os dois.** A maioria das rotas descarta as chaves nulas (em uma observação de superfície a chave `depth` em geral **não existe**, em vez de aparecer como `"depth": null`; o mesmo vale para `adjusted_value` quando não há correção), mas algumas enviam `null` (ex.: `water_depth` em `/public/moored/stations`, e alguns exemplos deste tutorial). Em Python, use `linha.get("depth")` e não `linha["depth"]`, que levanta `KeyError`. Nos formatos `csv`/`csv_wide` a coluna existe e vem vazia.
 - Os campos `period.start` e `period.end` nas respostas de `/data` refletem a **janela efetivamente consultada** após aplicação de defaults e do limite de janela. O limite padrão é de **365 dias** e pode ser **ajustado** (ampliado ou reduzido) via **`max_days`** (`1`-**7305** dias / ~20 anos) nos endpoints de janela: `moored/data`, `moored/timeseries`, `moored/observations`, `moored/adcp`, `glider/data` e `sailbuoy/data`. Sem intervalo informado, a janela default é de 10 dias (glider/data usa 1 dia). **`glider/observations` e `sailbuoy/observations` não têm janela default nem `max_days`**, são open-ended, controlados só por `limit`/`offset`.
 - Janelas que excedem o limite são recortadas **mantendo a extremidade mais recente** (`start_date` passa a ser `end_date − limite`), de modo que uma janela longa demais retorna os dados **mais recentes** em vez de um intervalo vazio. Para o histórico completo em uma única chamada, use `max_days`.
-- **`response_type`** não é aceito por toda rota: os endpoints de janela (`/data`) aceitam `json`/`csv_wide`/`netcdf`/`html`; `/timeseries` e `/observations` aceitam `json`/`csv`/`html`; `/metadata` aceita `json`/`txt`. Já `/latest`, `/adcp`, os `registries`, os `variables`, **todas** as rotas `/argo/*` e `/public/moored/stations` são **somente JSON** (não aceitam `response_type`). `/drifter/observations` aceita `json`/`csv`/`html`.
+- **`response_type`** não é aceito por toda rota: os endpoints de janela (`/data`) aceitam `json`/`csv_wide`/`netcdf`/`html`; `/timeseries` e `/observations` aceitam `json`/`csv`/`html`; `/metadata` aceita `json`/`txt`. Já `/latest`, `/adcp`, os `registries`, os `variables`, **todas** as rotas `/argo/*` e `/public/moored/stations` são **somente JSON** (um `response_type` enviado a elas é ignorado). `/drifter/observations` aceita `json`/`csv`/`html`.
 - **Formato `csv_wide`:** header auto-descritivo + uma coluna por (variável, sensor), nomeada `<variável>__<sensor_slug>` (com sufixo `_<profundidade>m` para dados em bins fixos como ADCP), e uma coluna irmã `flag_<coluna>` carregando o `aggregate_flag`. As colunas são determinadas dinamicamente a partir dos dados da janela. O header auto-descritivo (estação, legenda das colunas, flags) vem em linhas iniciadas por `#`, e eventuais avisos de rodapé também: leia com `pandas.read_csv(arquivo, comment="#")`. Sem o `comment="#"`, o pandas tenta interpretar o header como dado e falha.
-- **`NaN`/±`Inf` viram `null` no JSON.** Valores não-finitos em `value`/`adjusted_value`/`raw_value` são serializados como `null` (não como o token inválido `NaN`). Um ETL com parse estrito de float deve tratar `null`.
+- **`NaN`/±`Inf` nunca chegam ao JSON como `NaN`.** Valores não-finitos em `value`/`adjusted_value`/`raw_value` vêm como `null` (boias fundeadas) ou como campo ausente (JSON de glider e sailbuoy, desde a 2.29.0); um ETL com parse estrito de float deve tratar os dois casos.
 - O campo `units` é uma string de texto livre, em geral em formato simples (`m/s`, `hPa`, `°C`, `dbar`, `°`, `W/m²`), **não** assuma o formato CF com espaço (`m s-1`). Para a grandeza canônica/CF, use o `cf_standard_name`; quando não há nome CF aplicável, o campo é `null`.
-- **`variable` é validado contra o catálogo global, não contra o da plataforma.** Um `short_name` que existe em outra plataforma é aceito e devolve `200` com lista vazia, ex.: `variable=air_pressure` em `/v2/glider/observations`. Só um nome inexistente em *qualquer* plataforma retorna `404`. Ao montar um ETL, confira os nomes contra o catálogo da **sua** plataforma (`/v2/{moored,glider,sailbuoy}/variables`), e trate "200 com zero linhas" como um possível erro de digitação, não necessariamente como ausência de dado.
+- **Um `variable` que a plataforma não tem: as rotas não respondem todas igual.** `/v2/{moored,glider,sailbuoy}/observations` conferem `variable` contra o catálogo **da plataforma** (as variáveis dela mais as `shared` e as `platform`): um nome fora dele dá `404`, com a lista dos nomes desconhecidos, mesmo que exista em outra plataforma. `/v2/moored/timeseries` e `/v2/moored/latest` conferem contra o catálogo **global**: um nome de outra plataforma devolve `200` com lista vazia, e só um nome que não existe em nenhuma plataforma dá `404`. As rotas `/data` **não** conferem `variables`: nomes desconhecidos são ignorados (`200`; eles só não aparecem na resposta). Ao montar um ETL, confira os nomes contra o catálogo da **sua** plataforma (`/v2/{moored,glider,sailbuoy}/variables`), e trate "200 com zero linhas" como um possível erro de digitação, não necessariamente como ausência de dado.
 
 ### Períodos públicos e internos
 
@@ -1622,7 +1636,7 @@ Você pode pedir explicitamente a versão sinótica com `synoptic=true`, aceito 
   - `401 Unauthorized`: JWT ausente, inválido ou expirado.
   - `403 Forbidden`: o token não tem a permissão da plataforma (`buoys`/`glider`/`sailbuoy`/`argos`/`derivadores`), está fora do escopo de recursos do token, ou a boia é restrita (`open_data=false`). Ver "Autorização por plataforma e por recurso".
   - `404 Not Found`: `buoy_id`, `registry_id`, `wmo`, `device_id` ou `short_name` desconhecido (boia restrita dá `403`, não `404`); na visão pública, também um `register_id` fora dos períodos públicos.
-  - `422 Unprocessable Entity`: parâmetro reprovou na validação (pattern, faixa, tipo, ex.: `limit > 10000`, `direction` fora de `^[AD]$`). O `detail` lista cada violação.
+  - `422 Unprocessable Entity`: parâmetro reprovou na validação (pattern, faixa, tipo, ex.: `limit > 10000`, `direction` fora de `^[AD]$`). Nas violações de pattern, faixa e tipo, o `detail` é uma lista com um objeto por violação; os erros que a própria rota levanta (ex.: `Invalid date format: ...`) vêm como um texto único.
 
 ## Documentos relacionados
 

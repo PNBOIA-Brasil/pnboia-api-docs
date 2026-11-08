@@ -1,0 +1,206 @@
+# Mudanças da API
+
+Uma entrada por versão, a mais nova primeiro. A data é a da versão. Mudanças nos **dados** (estações divididas,
+correções, requalificações) ficam em [MUDANCAS_NOS_DADOS.md](MUDANCAS_NOS_DADOS.md). A versão em produção também
+responde em `GET https://api-boias.remobs.com.br/changelog` e aparece em `/openapi.json` (`info.version`).
+
+## 2.30.0 (27/10/2026)
+
+- As bancadas de testes (estações com `buoy_id` a partir de 100, não públicas) ficam visíveis para quem tem a
+  permissão `buoys:benches:read`, em `/v2/buoys`, `/v2/moored/latest` e nas rotas por boia. As demais estações não
+  públicas seguem restritas.
+
+## 2.29.0 (26/10/2026)
+
+- `/v2/glider/data` e `/v2/sailbuoy/data` em `csv_wide` e `json` passam a ser transmitidos aos poucos (streaming),
+  como `/v2/moored/data`: dá para baixar missões inteiras. O conteúdo é o mesmo da 2.28.0.
+- O aviso de colisão de colunas do `csv_wide` passa a vir no fim do arquivo.
+- O filtro `variables` também reduz a leitura no servidor (respostas filtradas mais rápidas).
+- Valores ou posições inválidos (NaN) no JSON de glider e sailbuoy saem como campo ausente, sem quebrar a resposta.
+
+## 2.28.0 (26/10/2026)
+
+- NetCDF de `/v2/moored/data`, `/v2/glider/data` e `/v2/sailbuoy/data`: cada variável ganha a variável auxiliar
+  `<variável>_qc` (int8) com a flag agregada do QARTOD (`1` aprovado, `2` não avaliado, `3` suspeito, `4` reprovado,
+  `9` ausente; instante sem observação = `9`). Antes o NetCDF trazia só os valores.
+- CORS: `Content-Disposition` exposto, para o navegador salvar o arquivo com o nome que a API dá.
+- `X-Data-Resolution` também nos `csv`/`html` de glider e sailbuoy.
+
+## 2.27.0 (25/10/2026)
+
+- `/v2/moored/metadata`: cada período de `operating_history` ganha `latitude`/`longitude` (posição registrada do
+  período) e `measured_positions`, a posição medida pelo GPS por trecho estável do fundeio (`latitude`, `longitude`,
+  `r50_m`, `r95_m`, `n_fixes`, `source`, `uncertainty_m`). Lista vazia nos períodos que não são `FUNDEADA` e nos
+  fundeios cuja posição medida ainda não foi calculada. Aditivo.
+
+## 2.26.0 (23/10/2026)
+
+- Visão pública dos períodos de boias fundeadas, entregue desligada: quando for ligada, quem não tem a permissão de
+  períodos lê dados só dos períodos `FUNDEADA` e `DERIVA`. Novo cabeçalho `X-Data-Periods: public|all` nas respostas
+  de dados de boias. Enquanto estiver desligada, todas as respostas trazem `all`.
+- `/v2/moored/data` com `register_id` de um período fora da visão pública responde `404`.
+- Correção: `X-Data-Resolution` voltou aos `csv`/`html` de `/v2/moored/timeseries` e `/v2/moored/observations`.
+
+## 2.25.0 (19/10/2026)
+
+- Rotas `/v2/hydro/*` (hidrografia de comissões, CTD e XBT). Uso interno da equipe.
+
+## 2.24.0 (19/10/2026)
+
+- Rotas `/v2/tracker/*` (rastreadores das boias). Uso interno da equipe.
+
+## 2.23.2 (18/10/2026)
+
+- Correção: `/v1/info/metadata` em `html` voltou a funcionar para as boias com ficha de casco.
+
+## 2.23.1 (09/10/2026)
+
+- `last_date_time` de `/v2/glider/metadata` e `/v2/sailbuoy/metadata` passa a ser o último dado daquela implantação
+  (antes vinha de um campo por equipamento, desatualizado). Mesmo nome e formato.
+
+## 2.23.0 (05/10/2026)
+
+- `/public/moored/stations` ganha `name`, `local`, `deploy_date`, `water_depth` e `last_date_time` (ISO 8601 com `Z`).
+
+## 2.22.0 (05/10/2026)
+
+- Nova rota sem token `GET /public/moored/stations`: posição, modo, tipo e programa (PNBOIA/REMObs) de cada estação
+  fundeada pública, para mapas em páginas públicas. Nunca devolve medições. Atualizada a cada 60 s.
+
+## 2.21.0 (23/09/2026)
+
+- Derivadores (`/v2/drifter/*`) passam a exigir a permissão `derivadores:read`.
+
+## 2.20.1 (23/09/2026)
+
+- Flutuadores Argo (`/v2/argo/*`) passam a exigir a permissão `argos:read`.
+
+## 2.20.0 (14/09/2026)
+
+- `variable_id` em `/v2/glider/observations` e `/v2/sailbuoy/observations`, logo antes de `variable_short_name`, como
+  em `/v2/moored/observations`. Quem lê o CSV pela posição da coluna vê um deslocamento de uma coluna.
+
+## 2.19.0 (24/08/2026)
+
+- Correção: `/v2/moored/timeseries` podia devolver série vazia de vento (boia 43) por usar o mapeamento de série
+  canônica de um período antigo. Agora vale só o mapeamento do período consultado e, se a série canônica vier vazia, a
+  rota devolve a série direta (`canonical: false`).
+
+## 2.18.1 e 2.18.2 (24/08/2026)
+
+- Correções no `/v1` antigo: datas `YYYY-MM-DD` aceitas em todo o `/v1/qualified_data`; `/v1/info/metadata` não
+  responde mais `500` para boias sem ficha de casco completa.
+
+## 2.18.0 (13/08/2026)
+
+- NetCDF do glider: a profundidade passa a ser coordenada de cada observação (arquivos centenas de vezes menores, sem
+  truncar).
+- `csv_wide` de boias fundeadas não escreve mais o texto `nan`; aviso `#` quando duas instalações do mesmo sensor
+  caem na mesma coluna; linha de cabeçalho das colunas também em janela sem dado (glider e sailbuoy); o `csv_wide` do
+  sailbuoy diz que o vento vem normalizado a 10 m.
+- `sensor_latitude` e `sensor_longitude` saem dos catálogos de glider e sailbuoy (nessas plataformas a posição é
+  coluna de cada observação).
+- `variable` passa a ser validado contra o catálogo da plataforma: nome de outra plataforma responde `404` apontando
+  o catálogo certo.
+
+## 2.17.0 (10/08/2026)
+
+- Nova `GET /v2/sailbuoy/track`: a posição da embarcação, um fix por linha (`source=datalogger|autopilot|all`), com
+  `time_to_gps_fix`.
+- `/observations` de boias, glider e sailbuoy com várias variáveis numa chamada (`variable` opcional, lista separada
+  por vírgulas; sem o parâmetro, todas).
+- Correção: paginação estável em `/observations` (ordem total; antes `limit`/`offset` podiam repetir ou pular linhas).
+
+## 2.16.0 (06/08/2026)
+
+- As variáveis de escopo `platform` (posição do GPS da boia, bateria, umidade interna e outras) aparecem nos
+  catálogos; nova `GET /v2/moored/variables`.
+- `/v2/sailbuoy/observations`: campo `sensor` em cada linha e filtro `sensor=`.
+- Correções: posição nula congelada em linhas do `csv_wide`; coordenadas NaN no NetCDF de trajetória; posição do
+  `csv_wide` do sailbuoy fixada no datalogger.
+
+## 2.15.0 e 2.15.1 (22/07/2026)
+
+- As boias do PNBOIA passam a ser servidas em resolução integral para qualquer usuário; as do REMObs seguem a
+  permissão `buoys:integral:read` (sem ela, resolução sinótica).
+- `X-Data-Resolution` legível por aplicações no navegador (CORS).
+
+## 2.14.0 (20/07/2026)
+
+- Resolução integral ou sinótica conforme a permissão do usuário, em todas as rotas de série do `/v2`, informada no
+  cabeçalho `X-Data-Resolution`. Sem a permissão integral, a série vem sinótica, sem erro. `synoptic=true` também nos
+  formatos `json`, `csv_wide` e `netcdf` de `/v2/moored/data`.
+
+## 2.13.0 (14/07/2026)
+
+- `/v2/buoys` deixa de listar estações sem nenhum período (na época, as antigas 4 e 12, fundidas na 46 e na 45; ver
+  [MUDANCAS_NOS_DADOS.md](MUDANCAS_NOS_DADOS.md): a 4 voltou em 07/11/2026).
+
+## 2.12.x (14/07/2026)
+
+- `/v2/moored/metadata` aceita `register_id` e devolve a ficha daquele período (fundeio anterior); cada período de
+  `operating_history` traz `register_id` e `name`.
+
+## 2.11.x (14/07/2026)
+
+- `parameters_by_sensor` em `/v2/moored/metadata` (parâmetros agrupados pelo sensor, do período atual); `.txt`
+  agrupado por sensor.
+
+## 2.10.0 (13/07/2026)
+
+- `antenna_id` em `/v2/buoys`.
+
+## 2.9.0 e 2.9.1 (09 e 11/07/2026)
+
+- `/v2/drifter/registries`: instante e posição do lançamento (`deploy_datetime_utc`, `deploy_latitude`,
+  `deploy_longitude`).
+- Estabilidade: menos erros `500` em picos de acesso, e erros `500` legíveis por aplicações no navegador.
+
+## 2.8.0 (08/07/2026)
+
+- Rotas de derivadores: `/v2/drifter/registries` e `/v2/drifter/observations`.
+
+## 2.6.0 a 2.7.0 (02 a 06/07/2026)
+
+- `synoptic=true` em `/v2/moored/data` (horários sinóticos da OMM, a leitura mais próxima de cada horário em até 30
+  min).
+- `response_type=bufr` (mensagem BUFR para o GTS) nas boias com número WMO, sempre sinótico e só com dado aprovado no
+  QC; `wmo_number` em `/v2/buoys`.
+
+## 2.5.0 (26/06/2026)
+
+- Nova `GET /v2/glider/surfacings`: os fixes de GPS do glider na superfície, com `is_emergence`.
+
+## 2.4.0 (19/06/2026)
+
+- `glider_serial` e `model` em `/v2/glider/registries`.
+
+## 2.3.x (12 a 18/06/2026)
+
+- `/v2/moored/data` transmitido aos poucos: histórico completo sem erro de memória.
+- O limite de janela passa a manter a ponta mais recente (antes podia devolver uma janela antiga e vazia); novo
+  parâmetro `max_days` (até cerca de 20 anos).
+
+## 2.2.0 (12/06/2026)
+
+- `csv_wide` com cabeçalho autodescritivo em linhas `#` (estação, sensores, legenda das colunas, flags).
+- Colunas do `csv_wide` e variáveis do NetCDF nomeadas `<variável>__<sensor>`, para não sobrescrever um sensor com
+  outro quando a boia tem dois (por exemplo, dois anemômetros).
+
+## 2.1.0 (11/06/2026)
+
+- ADCP resumido numa entrada só em `/v2/moored/metadata` (`n_cells` e profundidades das células).
+- Histórico de versões em `GET /changelog`.
+
+## 2.0.0 e 2.0.1 (08/06/2026)
+
+- `/v2` passa a ser a superfície anunciada no Swagger. `/v1/reform` segue funcionando igual.
+- Sailbuoy: `raw_value` e `adjusted_value` em `/v2/sailbuoy/observations`; o vento de `/v2/sailbuoy/data` passa a vir
+  normalizado a 10 m (cerca de 36 % maior que o bruto; a direção não muda).
+
+## Antes da 2.0.0 (03 a 06/2026)
+
+Versões 1.x: a API antiga `/v1` (tabelas por tipo de boia, autenticação por `?token=`), o login pelo controle de
+usuários (JWT, 1.1 a 1.4), as primeiras rotas `/v1/reform` (1.7.0, 03/05/2026), os formatos `csv_wide`, `netcdf` e
+`html` (1.9 e 1.10), as fichas de metadados (1.12 e 1.13), os flutuadores Argo (1.14) e o alias `/v2` (1.15). O
+histórico detalhado está em `GET https://api-boias.remobs.com.br/changelog`.

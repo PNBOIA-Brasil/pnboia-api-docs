@@ -1,0 +1,171 @@
+# Mudanças nos dados
+
+O que muda nos dados que a API devolve, mesmo sem versão nova da API: estações divididas ou renomeadas, períodos que
+mudam de estação, correções em massa, requalificações. A mais nova primeiro. Datas e horas em UTC. "Ref. interna" é o
+número da migração no banco, para rastreio pela equipe.
+
+Mudanças da API (rotas, campos, formatos) ficam no [CHANGELOG.md](CHANGELOG.md). O que tratamos como mudança que
+quebra clientes, e com que antecedência avisamos, está em [COMPATIBILIDADE.md](COMPATIBILIDADE.md).
+
+## Propostas em discussão (ainda não aplicadas)
+
+> **Aguardando aprovação da equipe.** Nada desta seção está em produção. Quando for aplicado, entra abaixo com a data.
+
+1. **Bacia de Campos:** o fundeio da AX23 de agosto a setembro de 2023 ficou a 157 km do ponto atual da estação 37,
+   na quebra da plataforma (cerca de 240 m de lâmina d'água, contra cerca de 2.200 m hoje). Ele passaria do
+   `buoy_id` 37 para um `buoy_id` novo, o 21 (METOCEAN BACIA DE CAMPOS - TARTARUGA VERDE). Efeito na API: o 21
+   aparece com agosto e setembro de 2023, e a série do 37 passa a começar em 2025.
+2. **Nomes:** as estações das bacias de Santos e de Campos passariam a usar o nome do campo de petróleo mais próximo,
+   e nenhuma estação levaria mais o casco no nome (o casco aparece nos metadados). Os `buoy_id` não mudam.
+
+   | buoy_id | Nome atual | Nome proposto |
+   |---|---|---|
+   | 2 | METOCEAN BACIA DE SANTOS - AX23 | METOCEAN BACIA DE SANTOS - TUPI |
+   | 36 | METOCEAN BACIA DE SANTOS - AX24 | METOCEAN BACIA DE SANTOS - SAPINHOA |
+   | 22 | METOCEAN BACIA DE CAMPOS - BM02 | METOCEAN BACIA DE CAMPOS - MARLIM |
+   | 37 | METOCEAN BACIA DE CAMPOS - AX24 | METOCEAN BACIA DE CAMPOS - ALBACORA |
+   | 21 | (novo) | METOCEAN BACIA DE CAMPOS - TARTARUGA VERDE |
+   | 43 | METOCEAN FOZ DO AMAZONAS - AX26 | METOCEAN BACIA DA FOZ DO AMAZONAS - MORPHO |
+   | 47 | METOCEAN PELOTAS - BM03 | METOCEAN BACIA DE PELOTAS |
+   | 46 | METOCEAN ITAJAI - AX25 | METOCEAN ITAJAI |
+   | 45 | METOCEAN MINUANO - AX39 | METOCEAN MINUANO |
+   | 39 | SPOTTER NATAL | SPOTTER AREIA BRANCA |
+
+3. **Spotters do Rio Grande do Norte:** o `buoy_id` 39 (SPOTTER NATAL) sempre esteve no Terminal Salineiro
+   (Porto-Ilha) de Areia Branca, a cerca de 210 km de Natal; passaria a se chamar SPOTTER AREIA BRANCA, sem mudar
+   `buoy_id` nem dados.
+
+Use o `buoy_id` como chave, não o nome.
+
+## 08/11/2026
+
+- **Derivador BD07** encalhou em Jacksonville Beach (Flórida, EUA) em 05/11/2026 por volta das
+  11:00; última mensagem às 15:00 do mesmo dia (linha de satélite desativada). Em `/v2/drifter/observations`, a TSM das
+  5 mensagens de 05/11/2026 11:00 a 15:00 foi anulada (temperatura de praia ao sol); as posições ficam. Ref. interna:
+  sql/250.
+- **Regra para a posição das estações fundeadas.** A posição de uma estação (`latitude`/`longitude` em `/v2/buoys` e
+  no período atual de `/v2/moored/metadata`) passa a ser a posição planejada no dia do fundeio e, cerca de uma semana
+  depois, o centro medido pelo GPS da boia. Depois disso não muda mais até o fim do fundeio. O centro medido do
+  período em andamento aparece em `measured_positions` (`source` `gps_orbit`, centro da circunferência que a boia
+  descreve em volta do peso).
+- **Posição das estações fundeadas passou ao centro medido** (aplicação única da regra acima, 08/11/2026 17:06). Muda
+  a `latitude`/`longitude` da estação em `/v2/buoys` e no período atual; as medições não mudam.
+
+  | Estação | Deslocamento | Raio do alarme de deriva |
+  |---|---|---|
+  | 2 (Bacia de Santos) | 954 m | 4.000 m |
+  | 38 (Ponta do Ubu) | 147 m | 200 m (era 2.000 m) |
+  | 43 (Foz do Amazonas) | 133 m | 2.000 m |
+  | 44 (Alcatrazes) | 22 m | 400 m |
+  | 45 (Minuano) | 865 m | 500 m (era 2.000 m) |
+  | 47 (Pelotas) | 216 m | 3.000 m |
+  | 48 (Cabo Frio) | 267 m | 1.000 m |
+  | 51 (Paranaguá) | 80 m | 400 m |
+
+  O teste de localização do controle de qualidade de cada uma passou a usar o mesmo raio do alarme. A estação 49
+  (Porto de Maceió), fundeada em 05/11/2026, segue na posição planejada até ter uma semana de GPS. Ref. interna: sql/252
+  e 253.
+
+## 07/11/2026
+
+- **Itajaí dividida em duas estações.** O `buoy_id` 46 juntava dois sítios a cerca de 120 km um do outro. Os fundeios
+  de 23/04/2009 a 03/02/2017, ao largo de Laguna (SC), voltaram ao `buoy_id` 4, com o nome METOCEAN LAGUNA (ITAJAI I)
+  (1.372.470 observações). O `buoy_id` 46 (METOCEAN ITAJAI) fica com o ponto de Itajaí, de 04/02/2017 em diante. Efeito
+  na API: a série da 46 passa a começar em 04/02/2017, e a 4 volta a aparecer em `/v2/buoys`. Desfaz em parte a fusão
+  de 14/07/2026 (API 2.13.0). Ref. interna: sql/246, aplicada às 01:39.
+
+- **Estação 39 (SPOTTER NATAL, Areia Branca):** modo `GAP` passa a `MANUTENCAO` desde 12/04/2026 (a boia saiu do
+  ponto e foi para terra; não era falha de telemetria). Ref. interna: sql/247.
+- **Estação 24 (SPOTTER OPERANTAR - KELLER):** modo `TESTES` passa a `MANUTENCAO`, sem boia. Ref. interna: sql/248.
+- **Estações 46, 52 e 20 sem os dados de boias em terra.** Boias que transmitem em terra ou na base, à espera de
+  fundeio, deixam de ficar na estação: a AX25 em Rio Grande (desde 31/10/2026, era da 46), a Triaxys em Aratu (desde
+  14/09/2026, era da 52) e a Spotter SPOT-30400R em Aratu (desde 24/09/2026, era da 20) passaram para bancadas de
+  testes (estações não públicas). As estações 46, 52 e 20 ficam em `MANUTENCAO`. Ref. interna: sql/249.
+
+## 05/11/2026
+
+- **Estação 49 (SPOTTER PORTO DE MACEIO):** nova Spotter (SPOT-32903C) fundeada às 12:30, no lugar da SPOT-32901C. As
+  medições do período de espera em terra (26/10 a 05/11/2026) foram removidas; as posições ficam. Ref. interna:
+  sql/243.
+- **Estação 29 (SPOTTER IMBITUBA):** fica sem Spotter (a SPOT-32903C foi para Maceió). Ref. interna: sql/245.
+
+## 03/11/2026
+
+- **Sailbuoy SB2433, missão 3** (Comissão LHFC/PSFMAN 2026): registro novo em `/v2/sailbuoy/registries`. Ref. interna:
+  sql/242.
+- **Estação 46:** campo `local` corrigido para "Itajaí, SC". Ref. interna: sql/241.
+
+## 30/10/2026
+
+- **Estação 47 (Bacia de Pelotas):** a BM03 foi fundeada às 15:40, depois do trânsito desde 20/10/2026. O relógio do
+  datalogger estava 6 h atrasado: as horas dessa boia foram corrigidas (+6 h) antes da carga. As medições do trânsito
+  (ondas, vento, correntes medidos no navio) foram removidas; o rastro do GPS fica. Ref. interna: sql/236 a 239.
+
+## 27/10/2026
+
+- **Estação 43 (Foz do Amazonas):** a posição de referência do fundeio atual passou ao centro da órbita da boia, e o
+  raio do círculo de fundeio (`watch_circle_distance`) a 2.000 m; a posição medida dos dois fundeios da estação passou
+  a ser o centro da órbita (`source` `gps_orbit`). Ref. interna: sql/234 e 235.
+- **Sailbuoy SB2433, missão 3 da 157ª Comissão Logística:** missão cancelada, registro removido de
+  `/v2/sailbuoy/registries` (nunca teve dado). Ref. interna: sql/231.
+
+## 25/10/2026
+
+- **Estação 2 (Bacia de Santos):** a AX23 foi fundeada às 12:20, depois do trânsito desde 19/10/2026 16:30. As
+  medições do trânsito foram removidas; o rastro do GPS e a bateria ficam. Ref. interna: sql/227 e 228.
+
+## 24/10/2026
+
+- **Observações na borda dos períodos:** 2.917 observações que estavam até 12 h antes do início ou depois do fim do
+  próprio período passaram para o período certo, e 16.917 foram removidas (horas de recolhimento, de lançamento ou sem
+  período). Afeta várias estações; o dado bruto continua guardado. Ref. interna: sql/226.
+- **Estações 19, 23, 29 e 32:** modo em `/v2/buoys` acertado com o período em aberto. Ref. interna: sql/225.
+
+## 23/10/2026
+
+- **Estação 38 (Ponta do Ubu):** Spotter fundeada às 14:00. As medições do trânsito foram removidas; o rastro do GPS
+  fica. Ref. interna: sql/224.
+
+## 21/10/2026
+
+- **ADCP das boias BMO-BR (estações 2, 22, 36, 37, 43 e 47):** a profundidade de cada célula passa a incluir a
+  profundidade do transdutor (0,8 m): todas as células ficaram 0,8 m mais fundas (a primeira, de 2,75 m para 3,55 m).
+  Em seis fundeios da estação 2, que estavam sem a distância de blanking registrada, as células desceram mais 0,5 m
+  (blanking de 1,0 m). Cerca de 1,42 milhão de linhas. Ref. interna: sql/215.
+- **ADCP das estações 22 (abril de 2022) e 37 (setembro de 2023):** 11.180 linhas que estavam na instalação de outra
+  célula passaram para a célula certa (a profundidade já estava certa); 774 duplicadas removidas. Ref. interna:
+  sql/221.
+- **Posição medida dos fundeios:** calculada para todos os fundeios com GPS e publicada em `measured_positions` de
+  `/v2/moored/metadata`. Ref. interna: sql/214.
+- **Estação 10 (Santos), 08 a 18/08/2018:** 4.939 observações passaram para o fundeio certo (a boia nova daquele mês).
+  **Estação 11 (Cabo Frio), 14/10/2009:** 204 observações do convés, antes do fundeio, removidas. Ref. interna:
+  sql/213.
+- **Estações 5 (Rio Grande, 2009 a 2019), 6 (Niterói-2, 2018-2019) e 16 (Recife, 2014 a 2016):** 88.274 posições de
+  GPS que faltavam foram recuperadas da cópia original. Ref. interna: sql/210.
+
+## 20/10/2026
+
+Revisão geral dos dados. O dado bruto continua guardado, e toda linha alterada ou removida tem cópia.
+
+- **Hora:** as observações das estações 2 (10/12/2020 a 01/12/2021) e 22 (02/02 a 29/04/2022) estavam 3 h adiantadas
+  em relação à hora real (hora de Brasília gravada como UTC); foram deslocadas +3 h (585.967 observações). O mesmo na
+  estação 9 (Niterói), de 28/08 a 22/11/2017. Ref. interna: sql/205 e 207.
+- **Posições que não eram medidas:** nas boias AXYS históricas (estações 4 a 17 e as antigas 4 e 12), saíram as
+  posições que só repetiam a coordenada nominal da estação, sem GPS por trás (101.389 pares de latitude e longitude),
+  e posições inválidas da Recife (GPS parado e valores que não eram latitude). Ref. interna: sql/204.
+- **ADCP:** saíram as células vazias do ADCP das BMO-BR (velocidade 46,34 m/s com direção 225°) e, na estação 48, as
+  células abaixo de 145 m (eco do fundo, não corrente). Ref. interna: sql/202.
+- **Direção do vento:** saíram as direções do vento referidas ao casco da boia (sem a bússola) nas estações 2, 37 e
+  43; ficam as direções corrigidas. Na estação 43 (fundeio atual), a série de direção do vento passa a ser a da rajada
+  corrigida pela bússola. Na estação 45 (Minuano), a série principal de vento passa a ser a do anemômetro RM Young. Na
+  estação 46, o vento do período de deriva de 2026 foi corrigido (estava cerca de 41 % baixo). Ref. interna: sql/202.
+- **Limites dos períodos:** dados de navio, porto, terra ou barco que estavam dentro de períodos de fundeio ou deriva
+  foram removidos (93.538 observações), e trechos de deriva dentro de períodos de fundeio passaram para períodos de
+  deriva (44.269). Exemplo: na estação 2, o fundeio termina em 11/05/2026 06:00 e o que vem depois é deriva. Na
+  estação 20 (Abrolhos), 5.965 observações de 03 a 12/12/2025, feitas a bordo de um barco de pesca, foram removidas.
+  Ref. interna: sql/203 e 206.
+- **Posição registrada de dois fundeios** trocada pelo centro do GPS: estação 11 (Cabo Frio, junho e julho de 2009) e
+  estação 27 (Alcatrazes, abril e maio de 2024). Ref. interna: sql/207.
+- **Derivadores** (`/v2/drifter/observations`): saíram 3.180 posições de antes do lançamento (porto de Belém e
+  convés); TSM inválida anulada (BD20 inteiro, BD10 desde 24/06/2026 21:00, BD19 desde o encalhe em 18/10/2026 15:00 e
+  as leituras de 35,95 °C, saturação do sensor). As posições ficam. Ref. interna: sql/201 e 208.

@@ -62,9 +62,10 @@ Use o `buoy_id` como chave, não o nome.
   | 48 (Cabo Frio) | 267 m | 1.000 m |
   | 51 (Paranaguá) | 80 m | 400 m |
 
-  O teste de localização do controle de qualidade de cada uma passou a usar o mesmo raio do alarme. A estação 49
-  (Porto de Maceió), fundeada em 05/11/2026, segue na posição planejada até o seu assentamento. Ref. interna: sql/252
-  e 253.
+  O teste de localização do controle de qualidade de cada uma passou a usar o mesmo raio do alarme. Ref. interna:
+  sql/252 e 253.
+- **Estação 49 (Porto de Maceió)** passou ao centro medido do fundeio de 05/11/2026 (08/11/2026 18:14): 47 m a
+  noroeste da posição planejada; raio do alarme de 200 m. Ref. interna: sql/254.
 
 ## 07/11/2026
 

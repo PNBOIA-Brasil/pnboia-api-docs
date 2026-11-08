@@ -66,6 +66,11 @@ Use o `buoy_id` como chave, não o nome.
   sql/252 e 253.
 - **Estação 49 (Porto de Maceió)** passou ao centro medido do fundeio de 05/11/2026 (08/11/2026 18:14): 47 m a
   noroeste da posição planejada; raio do alarme de 200 m. Ref. interna: sql/254.
+- **Posição medida dos fundeios = posição do peso** (08/11/2026 18:38). Em `measured_positions`, a posição de cada
+  trecho de fundeio com GPS passa a ser o centro da circunferência que a boia descreve em volta do peso (`source`
+  `gps_orbit`, 101 trechos), no lugar da mediana das posições, que cai do lado para onde a corrente empurra a boia.
+  Onde o ajuste da circunferência não é confiável (órbita irregular ou poucas posições), fica a mediana (`source`
+  `gps`, 35 trechos). As medições não mudam. Ref. interna: sql/255.
 
 ## 07/11/2026
 

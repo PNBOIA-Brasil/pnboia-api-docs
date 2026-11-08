@@ -20,6 +20,7 @@ propostas ainda em discussão estão no topo daquele arquivo.
 ## Documentação
 
 - Tutorial PT-BR 1.23 e EN 1.20, em markdown e PDF (anexos desta release).
-- Especificação OpenAPI desta versão: `docs/openapi-2.30.0.json`.
+- Especificação OpenAPI: a da versão em produção, em `https://api-boias.remobs.com.br/openapi.json` (a cópia desta
+  versão foi retirada; a primeira guardada aqui é a da 2.30.1, em `docs/openapi-2.30.1.json`).
 
 Para ser avisado das próximas versões: **Watch > Custom > Releases**.

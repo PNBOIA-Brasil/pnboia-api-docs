@@ -44,8 +44,8 @@ Use o `buoy_id` como chave, não o nome.
   5 mensagens de 05/11/2026 11:00 a 15:00 foi anulada (temperatura de praia ao sol); as posições ficam. Ref. interna:
   sql/250.
 - **Regra para a posição das estações fundeadas.** A posição de uma estação (`latitude`/`longitude` em `/v2/buoys` e
-  no período atual de `/v2/moored/metadata`) passa a ser a posição planejada no dia do fundeio e, cerca de uma semana
-  depois, o centro medido pelo GPS da boia. Depois disso não muda mais até o fim do fundeio. O centro medido do
+  no período atual de `/v2/moored/metadata`) passa a ser a posição planejada no dia do fundeio e, com 3 dias de dados,
+  o centro medido pelo GPS da boia. Depois disso não muda mais até o fim do fundeio. O centro medido do
   período em andamento aparece em `measured_positions` (`source` `gps_orbit`, centro da circunferência que a boia
   descreve em volta do peso).
 - **Posição das estações fundeadas passou ao centro medido** (aplicação única da regra acima, 08/11/2026 17:06). Muda
@@ -63,7 +63,7 @@ Use o `buoy_id` como chave, não o nome.
   | 51 (Paranaguá) | 80 m | 400 m |
 
   O teste de localização do controle de qualidade de cada uma passou a usar o mesmo raio do alarme. A estação 49
-  (Porto de Maceió), fundeada em 05/11/2026, segue na posição planejada até ter uma semana de GPS. Ref. interna: sql/252
+  (Porto de Maceió), fundeada em 05/11/2026, segue na posição planejada até o seu assentamento. Ref. interna: sql/252
   e 253.
 
 ## 07/11/2026

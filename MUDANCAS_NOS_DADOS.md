@@ -37,6 +37,19 @@ quebra clientes, e com que antecedência avisamos, está em [COMPATIBILIDADE.md]
 
 Use o `buoy_id` como chave, não o nome.
 
+## 11/11/2026
+
+- **Estação nova 54, METOCEAN OPERANTAR - PINGUIM** (boia meteoceanográfica OCAS), em `LANCAMENTO` (a bordo, a
+  caminho da Antártica, Operação Antártica 2026-27) desde 11/11/2026 00:00. Fundeio previsto na entrada da Baía do Rei
+  George (Ilha do Rei George), perto da Ilha Pinguim, na posição planejada -62,1555 / -57,9699, a cerca de 400 m de
+  profundidade. Fica a cerca de 3 km da estação 26 (SPOTTER OPERANTAR - PINGUIM), mas é uma estação própria por ser
+  de outra família de plataforma (como as estações 27 e 44, em Alcatrazes). Os dados do lançamento são de convés, sem
+  controle de qualidade (`aggregate_flag` 2). Ref. interna: sql/266.
+- **Estação 24, SPOTTER OPERANTAR - KELLER**, passa de `MANUTENCAO` a `LANCAMENTO` desde 11/11/2026 00:00, com a
+  Spotter SPOT-32902C a bordo, a caminho da Antártica. Fundeio previsto a oeste da Península Keller (Baía do
+  Almirantado), na posição planejada -62,0920 / -58,4242, a cerca de 90 m de profundidade e a 126 m do fundeio de 2024.
+  Os dados do lançamento são de convés, sem controle de qualidade (`aggregate_flag` 2). Ref. interna: sql/266.
+
 ## 08/11/2026
 
 - **Derivador BD07** encalhou em Jacksonville Beach (Flórida, EUA) em 05/11/2026 por volta das

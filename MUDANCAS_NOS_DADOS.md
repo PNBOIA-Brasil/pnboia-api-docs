@@ -37,6 +37,16 @@ quebra clientes, e com que antecedência avisamos, está em [COMPATIBILIDADE.md]
 
 Use o `buoy_id` como chave, não o nome.
 
+## 15/11/2026
+
+- **Estação 49 (SPOTTER PORTO DE MACEIO):** a Spotter SPOT-32903C saiu do fundeio em 12/11/2026 e não foi recolhida.
+  A estação passa de `DERIVA` a `MANUTENCAO` desde 12/11/2026 20:50. Os períodos ficam assim: fundeio de 05/11/2026
+  12:30 a 12/11/2026 18:20 (primeira leitura fora do fundeio; antes terminava às 19:50, hora em que o alarme de deriva
+  a detectou), deriva de 18:20 a 20:50 e manutenção desde 20:50, quando a boia chegou a terra. As medições de 18:20 a
+  19:50 passaram do período de fundeio para o de deriva, onde ficam sem avaliação de qualidade (`aggregate_flag` 2),
+  exceto as posições, que passam pelo teste de localização. As medições em terra (20:50 a 23:50 de 12/11/2026, última
+  transmissão) foram removidas. Ref. interna: sql/269.
+
 ## 11/11/2026
 
 - **Estação nova 54, METOCEAN OPERANTAR - PINGUIM** (boia meteoceanográfica OCAS), em `LANCAMENTO` (a bordo, a

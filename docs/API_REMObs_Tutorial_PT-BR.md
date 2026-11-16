@@ -1,8 +1,8 @@
 # Tutorial de Uso da API REMObs (com autenticação JWT)
 
-**Versão do documento:** 1.24  ·  **Data:** 2026-11-08  ·  **Contato:** equipe REMObs (pelas issues do repositório público de documentação da API)
+**Versão do documento:** 1.25  ·  **Data:** 2026-11-16  ·  **Contato:** equipe REMObs (pelas issues do repositório público de documentação da API)
 
-> Cópia pública deste tutorial, publicada no repositório de documentação da API (endereço público do servidor de dados, sem as seções de uso interno da equipe). Escrita para a API **2.30.1**; onde a 2.30.0 se comporta de outro jeito, o texto diz.
+> Cópia pública deste tutorial, publicada no repositório de documentação da API (endereço público do servidor de dados, sem as seções de uso interno da equipe). Escrita para a API **2.31.0**; onde uma versão anterior se comporta de outro jeito, o texto diz.
 
 > Os blocos "Resposta resumida" ao longo deste documento são exemplos **abreviados**, mostram os campos principais, não todos. A documentação interativa e completa de cada rota (com botão para testar cada chamada) fica em `/docs` no próprio servidor.
 
@@ -439,7 +439,7 @@ produziu o fix) e em `/v2/moored/observations`.
 
 **Rota:** `GET /v2/buoys`
 
-**O que faz:** retorna o registro de boias fundeadas (id, nome, tipo, posição, status).
+**O que faz:** retorna o registro de boias fundeadas (id, nome, tipo, posição, status, programa).
 
 **Parâmetros de query:**
 
@@ -469,7 +469,8 @@ curl -X GET "$BASE/v2/buoys?status=true" -H "Authorization: Bearer $TOKEN"
     "metarea_section": "H",
     "watch_circle_distance": 2000,
     "last_date_time": "2026-11-08 17:00:00",
-    "wmo_number": "3101720"
+    "wmo_number": "3101720",
+    "project": "REMOBS"
   }
 ]
 ```
@@ -483,6 +484,8 @@ curl -X GET "$BASE/v2/buoys?status=true" -H "Authorization: Bearer $TOKEN"
 > O catálogo `/buoys` nomeia o identificador como **`id`**; é esse mesmo valor que você passa como o parâmetro **`buoy_id`** nas rotas `/moored/*`.
 >
 > `wmo_number` é o identificador WMO da boia (descritor BUFR `0 01 087`), presente **apenas** quando registrado; boias sem esse número não geram BUFR (`422`). Combine com `?status=true` para ver, a qualquer momento, quais boias ativas estão prontas para o GTS.
+>
+> `project` é o programa da estação, `PNBOIA` ou `REMOBS` (desde a 2.31.0). As séries das estações `PNBOIA` são integrais para qualquer chamador; as `REMOBS` só com a permissão `buoys:integral:read` (ver "Resolução dos dados: integral × sinótica"). O campo fica ausente quando a estação não tem programa registrado.
 >
 > `watch_circle_distance` é o raio do *watch circle* (geocerca, o alarme de deriva) da boia, em metros, em volta da posição de referência da estação; o dashboard o usa para desenhar o círculo de fundeio.
 >

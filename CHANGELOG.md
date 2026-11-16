@@ -5,6 +5,13 @@ correções, requalificações) ficam em [MUDANCAS_NOS_DADOS.md](MUDANCAS_NOS_DA
 `GET https://api-boias.remobs.com.br/changelog` devolve este mesmo arquivo; a versão em produção aparece em
 `/openapi.json` (`info.version`).
 
+## 2.31.0 (16/11/2026)
+
+- `GET /v2/buoys` passa a trazer `project`, o programa da estação: `PNBOIA` ou `REMOBS`, o mesmo campo que
+  `/public/moored/stations` já trazia. As séries das estações PNBOIA são integrais para qualquer usuário; as REMOBS
+  dependem da permissão de resolução integral. Os demais campos não mudam.
+- Tutoriais PT 1.25 / EN 1.22.
+
 ## 2.30.1 (08/11/2026)
 
 - Datas em `start_date`/`end_date`: além de `YYYY-MM-DD` e `YYYY-MM-DDTHH:MM:SS`, passam a ser aceitos frações de

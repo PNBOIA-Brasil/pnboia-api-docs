@@ -14,7 +14,7 @@ O código da API não está neste repositório; aqui está o que um usuário pre
 | Servidor de dados | `https://api-boias.remobs.com.br` |
 | Superfície recomendada | `/v2` (o prefixo `/v1/reform` é um alias idêntico, mantido para clientes existentes) |
 | Documentação interativa | `https://api-boias.remobs.com.br/docs` (Swagger) |
-| Especificação OpenAPI | `https://api-boias.remobs.com.br/openapi.json` (cópia da versão 2.30.1 em [docs/openapi-2.30.1.json](docs/openapi-2.30.1.json)) |
+| Especificação OpenAPI | `https://api-boias.remobs.com.br/openapi.json` (cópia da versão 2.31.0 em [docs/openapi-2.31.0.json](docs/openapi-2.31.0.json)) |
 | Login (token) | `POST https://api-controle-usuarios.remobs.com.br/auth/login` |
 | Rota sem token | `GET /public/moored/stations` (posição e estado das estações, sem medições) |
 | Painel | `https://www.dashboard.remobs.com.br` |
@@ -48,11 +48,11 @@ curl "https://api-boias.remobs.com.br/v2/buoys" -H "Authorization: Bearer <acces
 
 ## Documentação
 
-- [Tutorial em português](docs/API_REMObs_Tutorial_PT-BR.md) (versão 1.24, também em
+- [Tutorial em português](docs/API_REMObs_Tutorial_PT-BR.md) (versão 1.25, também em
   [PDF](docs/API_REMObs_Tutorial_PT-BR.pdf)): todas as rotas, parâmetros, formatos de resposta (`json`, `csv`,
   `csv_wide`, `netcdf`, `html`), controle de qualidade QARTOD e exemplos com `curl` e Python.
-- [Tutorial em inglês](docs/API_REMObs_Tutorial_EN.md) (versão 1.21, também em [PDF](docs/API_REMObs_Tutorial_EN.pdf)).
-- [Especificação OpenAPI da versão 2.30.1](docs/openapi-2.30.1.json): o contrato formal, para gerar clientes.
+- [Tutorial em inglês](docs/API_REMObs_Tutorial_EN.md) (versão 1.22, também em [PDF](docs/API_REMObs_Tutorial_EN.pdf)).
+- [Especificação OpenAPI da versão 2.31.0](docs/openapi-2.31.0.json): o contrato formal, para gerar clientes.
 
 ## Como acompanhar as mudanças
 
@@ -86,7 +86,7 @@ This repository is the single place for users of the REMObs/PNBOIA data API (moo
 floats and drifters): documentation, the API changelog and the log of changes to the **data** the API returns.
 
 - Data server: `https://api-boias.remobs.com.br`, surface `/v2` (`/v1/reform` is an identical alias). Interactive
-  docs at `/docs`, OpenAPI at `/openapi.json` (snapshot of 2.30.1 in [docs/](docs/openapi-2.30.1.json)).
+  docs at `/docs`, OpenAPI at `/openapi.json` (snapshot of 2.31.0 in [docs/](docs/openapi-2.31.0.json)).
 - Login: `POST https://api-controle-usuarios.remobs.com.br/auth/login` with the same credentials as the dashboard
   (`https://www.dashboard.remobs.com.br`); send the returned JWT as `Authorization: Bearer <token>`. To request
   access, open an issue.

@@ -1,8 +1,8 @@
 # REMObs API Usage Tutorial (with JWT authentication)
 
-**Document version:** 1.21  ·  **Date:** 2026-11-08  ·  **Contact:** REMObs team (through the issues of the public API documentation repository)
+**Document version:** 1.22  ·  **Date:** 2026-11-16  ·  **Contact:** REMObs team (through the issues of the public API documentation repository)
 
-> Public copy of this tutorial, published in the API documentation repository (public address of the data server, without the team's internal-use sections). Written for API **2.30.1**; where 2.30.0 behaves differently, the text says so.
+> Public copy of this tutorial, published in the API documentation repository (public address of the data server, without the team's internal-use sections). Written for API **2.31.0**; where an earlier version behaves differently, the text says so.
 
 > The "Abbreviated response" blocks throughout this document are **shortened** examples: they show the main fields, not all of them. The complete, interactive documentation for each route (with a button to test every call) lives at `/docs` on the server itself.
 
@@ -440,7 +440,7 @@ produced the fix) and in `/v2/moored/observations`.
 
 **Route:** `GET /v2/buoys`
 
-**What it does:** returns the registry of moored buoys (id, name, type, position, status).
+**What it does:** returns the registry of moored buoys (id, name, type, position, status, program).
 
 **Query parameters:**
 
@@ -470,7 +470,8 @@ curl -X GET "$BASE/v2/buoys?status=true" -H "Authorization: Bearer $TOKEN"
     "metarea_section": "H",
     "watch_circle_distance": 2000,
     "last_date_time": "2026-11-08 17:00:00",
-    "wmo_number": "3101720"
+    "wmo_number": "3101720",
+    "project": "REMOBS"
   }
 ]
 ```
@@ -484,6 +485,8 @@ curl -X GET "$BASE/v2/buoys?status=true" -H "Authorization: Bearer $TOKEN"
 > The `/buoys` catalog names the identifier as **`id`**; that same value is what you pass as the **`buoy_id`** parameter in the `/moored/*` routes.
 >
 > `wmo_number` is the buoy's WMO identifier (BUFR descriptor `0 01 087`), present **only** when registered; buoys without this number do not generate BUFR (`422`). Combine it with `?status=true` to see, at any time, which active buoys are ready for the GTS.
+>
+> `project` is the station's program, `PNBOIA` or `REMOBS` (since 2.31.0). Series of `PNBOIA` stations are integral for any caller; `REMOBS` ones only with the `buoys:integral:read` permission (see "Data resolution: integral × synoptic"). The field is absent when the station has no registered program.
 >
 > `watch_circle_distance` is the radius of the buoy's *watch circle* (geofence, the drift alarm), in meters, around the station's reference position; the dashboard uses it to draw the mooring circle.
 >

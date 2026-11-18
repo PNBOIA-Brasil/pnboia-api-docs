@@ -1,6 +1,6 @@
 # REMObs API Usage Tutorial (with JWT authentication)
 
-**Document version:** 1.22  ·  **Date:** 2026-11-16  ·  **Contact:** REMObs team (through the issues of the public API documentation repository)
+**Document version:** 1.23  ·  **Date:** 2026-11-18  ·  **Contact:** REMObs team (through the issues of the public API documentation repository)
 
 > Public copy of this tutorial, published in the API documentation repository (public address of the data server, without the team's internal-use sections). Written for API **2.31.0**; where an earlier version behaves differently, the text says so.
 
@@ -506,7 +506,7 @@ curl -X GET "$BASE/v2/buoys?status=true" -H "Authorization: Bearer $TOKEN"
 - `variables`: comma-separated list of `short_name` (filters a subset; default: all)
 - `register_id` (optional): restricts to a specific deployment; by default the response covers **all** deployments within the window and merges consecutive deployments of the same physical sensor into a continuous series. In the public view, a `register_id` of a period outside it returns `404`, the same as one that does not exist (see "Public and internal periods")
 - `response_type`: `json` (default), `csv_wide`, `netcdf`, `html`, or **`bufr`** (WMO BUFR FM-94 message for insertion into the GTS/WIS; see the note below)
-- `synoptic` (optional): if `true`, subsamples the series to the WMO **synoptic hours** (00/03/06/09/12/15/18/21 UTC), selecting the observation closest to each hour (±30 min), stamped with the nominal hour
+- `synoptic` (optional): if `true`, subsamples the series to the WMO **main synoptic hours** (00/06/12/18 UTC, one record every 6 hours; up to 2.31.0 it was every 3 hours), selecting the observation closest to each hour (±30 min), stamped with the nominal hour
 - `max_days` (optional): sets the **window cap**, from `1` to **7305 days** (~20 years); default `365`. It is a ceiling on the window span: it can both widen it (e.g., `max_days=4000` to download the entire history) and reduce it, **not** only widen it.
 
 > **`response_type=bufr` (GTS/WIS).** Generates a **WMO BUFR FM-94 message, template `3 15 008`** (moored buoy), with the buoy's most recent synoptic record, ready for INMET to insert into the GTS. Synoptic subsampling is **always** applied in this format (`bufr` never transmits the hourly series) and, for now, only data that passed QARTOD (flag 1/PASS) is included. The buoy is identified by descriptor `0 01 087` (the WMO number in `moored.buoys.wmo_number`, also exposed in `/v2/buoys`); a buoy without a WMO number returns `422`. Current scope: Metocean, Triaxys, and Spotter moored buoys. Example: `GET /v2/moored/data?buoy_id=43&response_type=bufr`.
@@ -1629,7 +1629,7 @@ REMObs team users whose permission covers all periods receive `X-Data-Periods: a
 The API serves the series at two resolutions, and **reports which one was delivered in the `X-Data-Resolution` response header** (`integral` or `synoptic`):
 
 - **integral**: the equipment's native cadence (hourly on the buoys, 10-15 min on the sailbuoy);
-- **synoptic**: subsampling at the WMO synoptic hours (00/03/06/09/12/15/18/21 UTC), with the observation closest to each hour (±30 min), stamped with the nominal hour.
+- **synoptic**: subsampling at the WMO main synoptic hours (00/06/12/18 UTC), with the observation closest to each hour (±30 min), stamped with the nominal hour: one record every 6 hours since 2.32.0 (every 3 hours before). An hour with no reading within ±30 min is left out. On the glider, the synoptic version is different: one daily 4-hour window at integral resolution.
 
 You can explicitly request the synoptic version with `synoptic=true`, accepted by `/moored/data`, `/moored/timeseries`, `/moored/observations`, `/moored/adcp`, `/glider/data`, `/glider/observations`, `/sailbuoy/data`, and `/sailbuoy/observations`.
 

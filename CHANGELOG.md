@@ -5,6 +5,16 @@ correções, requalificações) ficam em [MUDANCAS_NOS_DADOS.md](MUDANCAS_NOS_DA
 `GET https://api-boias.remobs.com.br/changelog` devolve este mesmo arquivo; a versão em produção aparece em
 `/openapi.json` (`info.version`).
 
+## 2.32.0 (18/11/2026)
+
+- A série sinótica das boias fundeadas e do sailbuoy passa a ter um registro a cada 6 horas, nos horários 00, 06, 12
+  e 18 UTC (antes eram 8 por dia, de 3 em 3 horas). A regra de escolha não muda: a leitura mais próxima de cada
+  horário, até 30 minutos antes ou depois, com a data do horário nominal. Vale para `synoptic=true`, para quem não
+  tem a permissão de resolução integral e para o `response_type=bufr`. As séries integrais, as estações PNBOIA e o
+  glider não mudam.
+- `response_type=bufr` volta a funcionar (respondia `500` desde a 2.31.0).
+- Tutoriais PT 1.26 / EN 1.23.
+
 ## 2.31.0 (16/11/2026)
 
 - `GET /v2/buoys` passa a trazer `project`, o programa da estação: `PNBOIA` ou `REMOBS`, o mesmo campo que

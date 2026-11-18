@@ -1,6 +1,6 @@
 # Tutorial de Uso da API REMObs (com autenticação JWT)
 
-**Versão do documento:** 1.25  ·  **Data:** 2026-11-16  ·  **Contato:** equipe REMObs (pelas issues do repositório público de documentação da API)
+**Versão do documento:** 1.26  ·  **Data:** 2026-11-18  ·  **Contato:** equipe REMObs (pelas issues do repositório público de documentação da API)
 
 > Cópia pública deste tutorial, publicada no repositório de documentação da API (endereço público do servidor de dados, sem as seções de uso interno da equipe). Escrita para a API **2.31.0**; onde uma versão anterior se comporta de outro jeito, o texto diz.
 
@@ -505,7 +505,7 @@ curl -X GET "$BASE/v2/buoys?status=true" -H "Authorization: Bearer $TOKEN"
 - `variables`: lista de `short_name` separados por vírgula (filtra subconjunto; default: todas)
 - `register_id` (opcional): restringe a uma implantação específica; por padrão a resposta cobre **todas** as implantações da janela e mescla deployments consecutivos do mesmo sensor físico numa série contínua. Na visão pública, um `register_id` de um período fora dela retorna `404`, igual a um inexistente (ver "Períodos públicos e internos")
 - `response_type`: `json` (default), `csv_wide`, `netcdf`, `html` ou **`bufr`** (mensagem WMO BUFR FM-94 para inserção no GTS/WIS, ver nota abaixo)
-- `synoptic` (opcional): se `true`, subamostra a série para os **horários sinóticos** WMO (00/03/06/09/12/15/18/21 UTC), seleciona a observação mais próxima de cada horário (±30 min), carimbada no horário nominal
+- `synoptic` (opcional): se `true`, subamostra a série para os **horários sinóticos principais** WMO (00/06/12/18 UTC, um registro a cada 6 horas; até a 2.31.0 eram 3 horas): seleciona a observação mais próxima de cada horário (±30 min), carimbada no horário nominal
 - `max_days` (opcional): define o **limite (cap) de janela**, de `1` a **7305 dias** (~20 anos); default `365`. É um teto da amplitude da janela, pode tanto ampliá-lo (ex.: `max_days=4000` para baixar todo o histórico) quanto reduzi-lo, **não** apenas ampliar.
 
 > **`response_type=bufr` (GTS/WIS).** Gera uma mensagem **WMO BUFR FM-94, template `3 15 008`** (boia fundeada), com o registro sinótico mais recente da boia, pronta para o INMET inserir no GTS. A subamostragem sinótica é **sempre** aplicada neste formato (o `bufr` nunca transmite a série horária) e, por ora, só entram dados aprovados no QARTOD (flag 1/PASS). A boia é identificada pelo descritor `0 01 087` (o número WMO em `moored.buoys.wmo_number`, também exposto em `/v2/buoys`); uma boia sem número WMO retorna `422`. Escopo atual: boias fundeadas Metocean, Triaxys e Spotter. Exemplo: `GET /v2/moored/data?buoy_id=43&response_type=bufr`.
@@ -1628,7 +1628,7 @@ Usuários da equipe REMObs cuja permissão abrange todos os períodos recebem `X
 A API serve as séries em duas resoluções, e **informa qual foi entregue no cabeçalho de resposta `X-Data-Resolution`** (`integral` ou `synoptic`):
 
 - **integral**, a cadência nativa do equipamento (horária nas boias, 10-15 min no sailbuoy);
-- **synoptic**, subamostragem nos horários sinóticos WMO (00/03/06/09/12/15/18/21 UTC), com a observação mais próxima de cada horário (±30 min), carimbada no horário nominal.
+- **synoptic**, subamostragem nos horários sinóticos principais WMO (00/06/12/18 UTC), com a observação mais próxima de cada horário (±30 min), carimbada no horário nominal: um registro a cada 6 horas desde a 2.32.0 (antes, a cada 3 horas). Horário sem leitura dentro de ±30 min fica de fora. No glider, a versão sinótica é outra: uma janela diária de 4 horas em resolução integral.
 
 Você pode pedir explicitamente a versão sinótica com `synoptic=true`, aceito por `/moored/data`, `/moored/timeseries`, `/moored/observations`, `/moored/adcp`, `/glider/data`, `/glider/observations`, `/sailbuoy/data` e `/sailbuoy/observations`.
 

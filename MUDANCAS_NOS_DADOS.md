@@ -37,6 +37,12 @@ quebra clientes, e com que antecedência avisamos, está em [COMPATIBILIDADE.md]
 
 Use o `buoy_id` como chave, não o nome.
 
+## 19/11/2026
+
+- **Glider unit_1094, missão 5 (`registry_id` 5):** lançado na Bacia de Campos em 19/11/2026 às 17:00, perto de
+  -22,32 / -39,79. O registro aparecia desde 18/11 como inativo e sem dados; agora está ativo e recebe os dados a cada
+  emersão do glider. Ref. interna: sql/274 e sql/278.
+
 ## 15/11/2026
 
 - **Estação 49 (SPOTTER PORTO DE MACEIO):** a Spotter SPOT-32903C saiu do fundeio em 12/11/2026 e não foi recolhida.

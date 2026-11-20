@@ -5,6 +5,13 @@ correções, requalificações) ficam em [MUDANCAS_NOS_DADOS.md](MUDANCAS_NOS_DA
 `GET https://api-boias.remobs.com.br/changelog` devolve este mesmo arquivo; a versão em produção aparece em
 `/openapi.json` (`info.version`).
 
+## 2.33.0 (20/11/2026)
+
+- `GET /v2/moored/metadata`: cada período de `operating_history` passa a trazer `antenna_id`, a antena que
+  transmitiu naquele período. A antena acompanha o casco, então um fundeio anterior pode ter outra; o `antenna_id`
+  de `/v2/buoys` continua sendo o da configuração atual. Vem `null` quando a antena do período não foi registrada.
+- Tutoriais PT 1.27 / EN 1.24.
+
 ## 2.32.0 (18/11/2026)
 
 - A série sinótica das boias fundeadas e do sailbuoy passa a ter um registro a cada 6 horas, nos horários 00, 06, 12

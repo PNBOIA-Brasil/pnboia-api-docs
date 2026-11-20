@@ -1,6 +1,6 @@
 # Tutorial de Uso da API REMObs (com autenticação JWT)
 
-**Versão do documento:** 1.26  ·  **Data:** 2026-11-18  ·  **Contato:** equipe REMObs (pelas issues do repositório público de documentação da API)
+**Versão do documento:** 1.27  ·  **Data:** 2026-11-20  ·  **Contato:** equipe REMObs (pelas issues do repositório público de documentação da API)
 
 > Cópia pública deste tutorial, publicada no repositório de documentação da API (endereço público do servidor de dados, sem as seções de uso interno da equipe). Escrita para a API **2.31.0**; onde uma versão anterior se comporta de outro jeito, o texto diz.
 
@@ -816,6 +816,7 @@ curl -X GET "$BASE/v2/moored/metadata?buoy_id=43&register_id=424" -H "Authorizat
       "start_date": "2026-07-14",
       "current": true,
       "depth_m": 2258.0,
+      "antenna_id": "01088905SKYA5EA",
       "latitude": 4.0416,
       "longitude": -47.7224,
       "measured_positions": [
@@ -858,6 +859,11 @@ curl -X GET "$BASE/v2/moored/metadata?buoy_id=43&register_id=424" -H "Authorizat
 > quando conhecido. A lista fica vazia nos períodos que não são `FUNDEADA` e num fundeio recente, até o próximo
 > cálculo. Serve para comparar os fundeios de uma estação, por exemplo para avaliar se podem ser tratados como um
 > único ponto. A renderização `.txt` não muda.
+
+> **Antena de cada período (v2.33.0).** Cada item de `operating_history` traz `antenna_id`, a antena de satélite que
+> transmitiu naquele período. A antena acompanha o casco, então um fundeio anterior pode ter outra antena; o
+> `antenna_id` de `GET /v2/buoys` é sempre o da configuração atual. Fica `null` nos períodos em que a antena não foi
+> registrada (a maioria dos períodos antigos).
 
 > **Parâmetros agrupados por sensor (v2.11.x).** `parameters_by_sensor` lista,
 > para cada sensor, as variáveis que ele produz na **configuração atual** (o

@@ -1,6 +1,6 @@
 # REMObs API Usage Tutorial (with JWT authentication)
 
-**Document version:** 1.23  ·  **Date:** 2026-11-18  ·  **Contact:** REMObs team (through the issues of the public API documentation repository)
+**Document version:** 1.24  ·  **Date:** 2026-11-20  ·  **Contact:** REMObs team (through the issues of the public API documentation repository)
 
 > Public copy of this tutorial, published in the API documentation repository (public address of the data server, without the team's internal-use sections). Written for API **2.31.0**; where an earlier version behaves differently, the text says so.
 
@@ -817,6 +817,7 @@ curl -X GET "$BASE/v2/moored/metadata?buoy_id=43&register_id=424" -H "Authorizat
       "start_date": "2026-07-14",
       "current": true,
       "depth_m": 2258.0,
+      "antenna_id": "01088905SKYA5EA",
       "latitude": 4.0416,
       "longitude": -47.7224,
       "measured_positions": [
@@ -859,6 +860,11 @@ curl -X GET "$BASE/v2/moored/metadata?buoy_id=43&register_id=424" -H "Authorizat
 > estimated error when known. The list is empty for periods other than `FUNDEADA` and for a recent mooring until the
 > next computation. Use it to compare a station's moorings, e.g. to judge whether they can be treated as a single
 > site. The `.txt` rendering is unchanged.
+
+> **Antenna of each period (v2.33.0).** Each `operating_history` item carries `antenna_id`, the satellite antenna
+> that transmitted during that period. The antenna goes with the hull, so an earlier mooring may have a different one;
+> the `antenna_id` of `GET /v2/buoys` is always the current configuration's. It is `null` for periods whose antenna
+> was not recorded (most older periods).
 
 > **Parameters grouped per sensor (v2.11.x).** `parameters_by_sensor` lists,
 > for each sensor, the variables it produces in the **current configuration** (the

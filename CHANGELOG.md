@@ -5,6 +5,12 @@ correções, requalificações) ficam em [MUDANCAS_NOS_DADOS.md](MUDANCAS_NOS_DA
 `GET https://api-boias.remobs.com.br/changelog` devolve este mesmo arquivo; a versão em produção aparece em
 `/openapi.json` (`info.version`).
 
+## 2.34.0 (20/11/2026)
+
+- `GET /v2/moored/metadata`: cada período de `operating_history` passa a trazer também `start_datetime` e
+  `end_datetime`, o início e o fim com a hora (UTC). `start_date` e `end_date` continuam só com o dia.
+- Tutoriais PT 1.28 / EN 1.25.
+
 ## 2.33.0 (20/11/2026)
 
 - `GET /v2/moored/metadata`: cada período de `operating_history` passa a trazer `antenna_id`, a antena que

@@ -1,6 +1,6 @@
 # REMObs API Usage Tutorial (with JWT authentication)
 
-**Document version:** 1.24  ·  **Date:** 2026-11-20  ·  **Contact:** REMObs team (through the issues of the public API documentation repository)
+**Document version:** 1.25  ·  **Date:** 2026-11-20  ·  **Contact:** REMObs team (through the issues of the public API documentation repository)
 
 > Public copy of this tutorial, published in the API documentation repository (public address of the data server, without the team's internal-use sections). Written for API **2.31.0**; where an earlier version behaves differently, the text says so.
 
@@ -815,6 +815,8 @@ curl -X GET "$BASE/v2/moored/metadata?buoy_id=43&register_id=424" -H "Authorizat
       "name": "METOCEAN FOZ DO AMAZONAS - AX26",
       "mode": "FUNDEADA",
       "start_date": "2026-07-14",
+      "start_datetime": "2026-07-14 12:30:00",
+      "end_datetime": null,
       "current": true,
       "depth_m": 2258.0,
       "antenna_id": "01088905SKYA5EA",
@@ -860,6 +862,10 @@ curl -X GET "$BASE/v2/moored/metadata?buoy_id=43&register_id=424" -H "Authorizat
 > estimated error when known. The list is empty for periods other than `FUNDEADA` and for a recent mooring until the
 > next computation. Use it to compare a station's moorings, e.g. to judge whether they can be treated as a single
 > site. The `.txt` rendering is unchanged.
+
+> **Start and end with the time (v2.34.0).** Each `operating_history` item also carries `start_datetime` and
+> `end_datetime` (UTC, `YYYY-MM-DD HH:MM:SS`): `start_date` and `end_date` hold the day only, and a launch at 21:00 or
+> a mooring at 12:30 does not start at midnight. `end_datetime` is `null` for the ongoing period.
 
 > **Antenna of each period (v2.33.0).** Each `operating_history` item carries `antenna_id`, the satellite antenna
 > that transmitted during that period. The antenna goes with the hull, so an earlier mooring may have a different one;

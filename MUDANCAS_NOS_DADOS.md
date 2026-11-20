@@ -42,6 +42,9 @@ Use o `buoy_id` como chave, não o nome.
 - **Glider unit_1094, missão 5 (`registry_id` 5):** lançado na Bacia de Campos em 19/11/2026 às 17:00, perto de
   -22,32 / -39,79. O registro aparecia desde 18/11 como inativo e sem dados; agora está ativo e recebe os dados a cada
   emersão do glider. Ref. interna: sql/274 e sql/278.
+- **Sailbuoy SB2433, missão 3 (`registry_id` 20):** recolhido em 19/11/2026 às 23:00, depois de um vazamento no casco.
+  O registro passou a inativo, com fim às 23:00, e as mensagens enviadas depois disso, já a bordo do navio, foram
+  retiradas. Ref. interna: sql/281.
 
 ## 15/11/2026
 

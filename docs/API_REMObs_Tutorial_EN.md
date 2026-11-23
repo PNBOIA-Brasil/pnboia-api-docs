@@ -1,6 +1,6 @@
 # REMObs API Usage Tutorial (with JWT authentication)
 
-**Document version:** 1.25  ·  **Date:** 2026-11-20  ·  **Contact:** REMObs team (through the issues of the public API documentation repository)
+**Document version:** 1.27  ·  **Date:** 2026-11-23  ·  **Contact:** REMObs team (through the issues of the public API documentation repository)
 
 > Public copy of this tutorial, published in the API documentation repository (public address of the data server, without the team's internal-use sections). Written for API **2.31.0**; where an earlier version behaves differently, the text says so.
 
@@ -87,6 +87,7 @@ From here on the examples use `$BASE` and `$TOKEN`. Remember that **login is on 
 | glider | `GET /v2/glider/data` | All variables of a deployment. |
 | glider | `GET /v2/glider/observations` | Raw observations (one, several, or **all** variables), paginated. |
 | glider | `GET /v2/glider/surfacings` | Real GPS fixes at each surfacing (the counterpart of `/sailbuoy/track`). |
+| glider | `GET /v2/glider/surface-reports` | Report of each glider call, read from the SFMC surface dialog 1 to 2 min after the call: GPS, why it surfaced, aborts, errors and checks (`status` ok, aviso or alerta). |
 | glider | `GET /v2/glider/metadata` | Deployment technical sheet. |
 | sailbuoy | `GET /v2/sailbuoy/registries` | Sailbuoy deployments. |
 | sailbuoy | `GET /v2/sailbuoy/variables` | Sailbuoy variable catalog. |
@@ -590,6 +591,8 @@ curl -X GET "$BASE/v2/moored/data?buoy_id=43&start_date=2026-08-01&end_date=2026
 - `include_adjusted`: `true` to receive `raw_value` and `adjusted_value` along with `value`
 - `max_flag`: discards rows with `aggregate_flag` above the value
 - `sensor_installation_id`: restricts to a specific installation
+- `by_sensor` (since 2.36.0): `true` returns one series per sensor, across every mooring of the station in the window, instead of the station series (one reference sensor per mooring). Each row carries `sensor_id`, `sensor_name` and `sensor_index` (1 for the first unit of that model on the mooring, 2 for a second one, by depth then height); split the series by `sensor_id` and `sensor_index`. Each installation reads the variable the canonical mapping names for that quantity (the one corrected by the sensor itself, such as `mean_corrected_wind_speed` on the Gill Maximet), or the requested variable when there is no mapping. Ignored when `sensor_installation_id` is given.
+- `synoptic`: `true` subsamples at the synoptic hours (see "Data resolution: integral × synoptic"); with `by_sensor=true`, one record per synoptic hour for each sensor
 - `max_days` (optional): window cap `1`-`7305` days (default `365`), see `/moored/data`
 - `response_type`: `json` (default), `csv`, or `html`
 
@@ -597,6 +600,12 @@ curl -X GET "$BASE/v2/moored/data?buoy_id=43&start_date=2026-08-01&end_date=2026
 
 ```bash
 curl -X GET "$BASE/v2/moored/timeseries?buoy_id=43&variable=sea_surface_temperature&start_date=2026-08-01&end_date=2026-08-10" -H "Authorization: Bearer $TOKEN"
+```
+
+Station 37's whole wave-direction record, synoptic, one sensor per series:
+
+```bash
+curl -X GET "$BASE/v2/moored/timeseries?buoy_id=37&variable=wave_from_direction&start_date=2023-01-01&end_date=2026-11-23&max_days=1500&by_sensor=true&synoptic=true" -H "Authorization: Bearer $TOKEN"
 ```
 
 **Abbreviated response:**

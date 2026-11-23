@@ -5,6 +5,22 @@ correções, requalificações) ficam em [MUDANCAS_NOS_DADOS.md](MUDANCAS_NOS_DA
 `GET https://api-boias.remobs.com.br/changelog` devolve este mesmo arquivo; a versão em produção aparece em
 `/openapi.json` (`info.version`).
 
+## 2.36.0 (23/11/2026)
+
+- `GET /v2/moored/timeseries`: novo parâmetro `by_sensor`. Com `by_sensor=true` a resposta traz uma série por sensor,
+  com todos os fundeios da estação no período, em vez da série da estação (um sensor de referência por fundeio). Cada
+  linha vem com `sensor_id`, `sensor_name` e `sensor_index` (1 para a primeira unidade daquele modelo no fundeio, 2
+  para uma segunda); separe as séries por `sensor_id` e `sensor_index`. Com `synoptic=true`, um registro por horário
+  sinótico para cada sensor. Pedidos sem `by_sensor` não mudam.
+- Tutoriais PT 1.30 / EN 1.27.
+
+## 2.35.0 (21/11/2026)
+
+- Nova `GET /v2/glider/surface-reports`: o relatório de cada ligação do glider, lido do diálogo de superfície do
+  SFMC 1 a 2 min depois da ligação, com o GPS, o motivo da emersão, os abortos, os erros e as verificações
+  (`status` ok, aviso ou alerta).
+- Tutoriais PT 1.29 / EN 1.26.
+
 ## 2.34.0 (20/11/2026)
 
 - `GET /v2/moored/metadata`: cada período de `operating_history` passa a trazer também `start_datetime` e

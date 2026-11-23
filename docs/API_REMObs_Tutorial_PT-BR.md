@@ -1,6 +1,6 @@
 # Tutorial de Uso da API REMObs (com autenticação JWT)
 
-**Versão do documento:** 1.28  ·  **Data:** 2026-11-20  ·  **Contato:** equipe REMObs (pelas issues do repositório público de documentação da API)
+**Versão do documento:** 1.30  ·  **Data:** 2026-11-23  ·  **Contato:** equipe REMObs (pelas issues do repositório público de documentação da API)
 
 > Cópia pública deste tutorial, publicada no repositório de documentação da API (endereço público do servidor de dados, sem as seções de uso interno da equipe). Escrita para a API **2.31.0**; onde uma versão anterior se comporta de outro jeito, o texto diz.
 
@@ -87,6 +87,7 @@ Daqui em diante os exemplos usam `$BASE` e `$TOKEN`. Lembre-se de que o **login 
 | glider | `GET /v2/glider/data` | Todas as variáveis de um deployment. |
 | glider | `GET /v2/glider/observations` | Observações brutas (uma, várias ou **todas** as variáveis), paginadas. |
 | glider | `GET /v2/glider/surfacings` | Fixes de GPS reais a cada emersão (o análogo do `/sailbuoy/track`). |
+| glider | `GET /v2/glider/surface-reports` | Relatório de cada ligação do glider, lido do diálogo de superfície do SFMC 1 a 2 min depois da ligação: GPS, motivo da emersão, abortos, erros e verificações (`status` ok, aviso ou alerta). |
 | glider | `GET /v2/glider/metadata` | Ficha técnica do deployment. |
 | sailbuoy | `GET /v2/sailbuoy/registries` | Implantações do sailbuoy. |
 | sailbuoy | `GET /v2/sailbuoy/variables` | Catálogo de variáveis do sailbuoy. |
@@ -589,6 +590,8 @@ curl -X GET "$BASE/v2/moored/data?buoy_id=43&start_date=2026-08-01&end_date=2026
 - `include_adjusted`: `true` para receber `raw_value` e `adjusted_value` junto com `value`
 - `max_flag`: descarta linhas com `aggregate_flag` acima do valor
 - `sensor_installation_id`: restringe a uma instalação específica
+- `by_sensor` (desde a 2.36.0): `true` devolve uma série por sensor, com todos os fundeios da estação na janela, no lugar da série da estação (um sensor de referência por fundeio). Cada linha traz `sensor_id`, `sensor_name` e `sensor_index` (1 para a primeira unidade daquele modelo no fundeio, 2 para uma segunda, pela profundidade e depois pela altura); separe as séries por `sensor_id` e `sensor_index`. Cada instalação lê a variável que o mapeamento canônico indica para essa grandeza (a corrigida pelo próprio sensor, como `mean_corrected_wind_speed` no Gill Maximet), ou a variável pedida quando não há mapeamento. É ignorado quando `sensor_installation_id` é informado.
+- `synoptic`: `true` subamostra nos horários sinóticos (ver "Resolução dos dados: integral × sinótica"); com `by_sensor=true`, um registro por horário sinótico para cada sensor
 - `max_days` (opcional): limite de janela `1`-`7305` dias (default `365`), ver `/moored/data`
 - `response_type`: `json` (default), `csv` ou `html`
 
@@ -596,6 +599,12 @@ curl -X GET "$BASE/v2/moored/data?buoy_id=43&start_date=2026-08-01&end_date=2026
 
 ```bash
 curl -X GET "$BASE/v2/moored/timeseries?buoy_id=43&variable=sea_surface_temperature&start_date=2026-08-01&end_date=2026-08-10" -H "Authorization: Bearer $TOKEN"
+```
+
+Toda a série de direção de onda da estação 37, sinótica, um sensor por série:
+
+```bash
+curl -X GET "$BASE/v2/moored/timeseries?buoy_id=37&variable=wave_from_direction&start_date=2023-01-01&end_date=2026-11-23&max_days=1500&by_sensor=true&synoptic=true" -H "Authorization: Bearer $TOKEN"
 ```
 
 **Resposta resumida:**

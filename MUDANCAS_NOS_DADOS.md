@@ -37,6 +37,12 @@ quebra clientes, e com que antecedência avisamos, está em [COMPATIBILIDADE.md]
 
 Use o `buoy_id` como chave, não o nome.
 
+## 26/11/2026
+
+- A estação 54 (METOCEAN OPERANTAR - PINGUIM, boia OCAS) passa do REMObs para o PNBOIA desde 26/11/2026 12:05: o
+  campo `project` de `/v2/buoys` muda de `REMOBS` para `PNBOIA`, e os dados da estação seguem a regra de acesso das
+  estações do PNBOIA. A estação continua em `LANCAMENTO`. Ref. interna: sql/291.
+
 ## 19/11/2026
 
 - **Glider unit_1094, missão 5 (`registry_id` 5):** lançado na Bacia de Campos em 19/11/2026 às 17:00, perto de

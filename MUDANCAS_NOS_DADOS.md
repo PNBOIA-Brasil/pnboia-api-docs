@@ -39,6 +39,10 @@ Use o `buoy_id` como chave, não o nome.
 
 ## 30/11/2026
 
+- As estações 31 (SPOTTER CABO FRIO - UFF), 39 (SPOTTER NATAL), 40 (SPOTTER SAO MIGUEL), 41 (SPOTTER PECEM), 49
+  (SPOTTER PORTO DE MACEIO) e 50 (SPOTTER NATAL - UFRN) passam do REMObs para o PNBOIA desde 30/11/2026 18:47: o campo
+  `project` de `/v2/buoys` e de `/public/moored/stations` muda de `REMOBS` para `PNBOIA`, e os dados dessas estações
+  seguem a regra de acesso das estações do PNBOIA. Ref. interna: sql/296.
 - As estações 2 (METOCEAN BACIA DE SANTOS), 24 (SPOTTER OPERANTAR - KELLER), 51 (TRIAXYS PARANAGUA) e 54 (METOCEAN
   OPERANTAR - PINGUIM) ganharam número WMO, registrado no OceanOPS: 3101726, 3801963, 3101725 e 7101624. Desde
   30/11/2026 15:59 o campo `wmo_number` de `/v2/buoys` traz esses números. Ref. interna: sql/295.

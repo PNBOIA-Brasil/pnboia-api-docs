@@ -5,6 +5,16 @@ correções, requalificações) ficam em [MUDANCAS_NOS_DADOS.md](MUDANCAS_NOS_DA
 `GET https://api-boias.remobs.com.br/changelog` devolve este mesmo arquivo; a versão em produção aparece em
 `/openapi.json` (`info.version`).
 
+## 2.37.0 (30/11/2026)
+
+- `GET /v2/moored/data?response_type=bufr`: nas estações do PNBOIA a mensagem BUFR passa a ser horária (a leitura mais
+  próxima de cada hora, carimbada na hora cheia); nas demais continua sinótica (00/06/12/18 UTC). O cabeçalho
+  `X-Data-Resolution` diz `hourly` ou `synoptic`.
+- A mensagem usa um só sensor de referência por grupo de grandezas (Gill para vento, pressão, temperatura e umidade;
+  Triaxys G3 para ondas) e passa a trazer a altura dos sensores, a profundidade da TSM, o período de média do vento, o
+  tipo de boia, a altura máxima de onda, o espalhamento e a duração do registro de ondas. Blocos que a boia não mede
+  saem ausentes.
+
 ## 2.36.0 (23/11/2026)
 
 - `GET /v2/moored/timeseries`: novo parâmetro `by_sensor`. Com `by_sensor=true` a resposta traz uma série por sensor,

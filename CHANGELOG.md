@@ -5,6 +5,12 @@ correções, requalificações) ficam em [MUDANCAS_NOS_DADOS.md](MUDANCAS_NOS_DA
 `GET https://api-boias.remobs.com.br/changelog` devolve este mesmo arquivo; a versão em produção aparece em
 `/openapi.json` (`info.version`).
 
+## 2.37.1 (30/11/2026)
+
+- `GET /v2/moored/data?response_type=bufr`: os valores marcados como suspeitos pelo controle de qualidade (flag 3)
+  passam a ir na mensagem. Continuam ausentes os reprovados (flag 4) e os não avaliados (flag 2).
+- Tutoriais PT 1.32 / EN 1.29.
+
 ## 2.37.0 (30/11/2026)
 
 - `GET /v2/moored/data?response_type=bufr`: nas estações do PNBOIA a mensagem BUFR passa a ser horária (a leitura mais

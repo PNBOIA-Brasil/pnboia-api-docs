@@ -37,6 +37,17 @@ quebra clientes, e com que antecedência avisamos, está em [COMPATIBILIDADE.md]
 
 Use o `buoy_id` como chave, não o nome.
 
+## 30/11/2026
+
+- A estação 54 (METOCEAN OPERANTAR - PINGUIM, boia OCAS) volta do PNBOIA para o REMObs desde 30/11/2026 12:49,
+  desfazendo a mudança de 26/11: o campo `project` de `/v2/buoys` volta a `REMOBS`, e os dados da estação seguem a
+  regra de acesso das estações do REMObs. Ref. interna: sql/293.
+- Os barômetros, o termo-higrômetro Rotronic e o sensor de temperatura da superfície dos ondógrafos (Spotter e Triaxys)
+  ganharam altura ou profundidade nos metadados, em todos os fundeios: barômetros Vaisala PTB110 e o RM Young 61402
+  da estação 48 a 0,5 m, barômetro do Spotter a 0 m, Rotronic a 2 m, temperatura da superfície do Spotter e do Triaxys
+  a 0 m. Os valores aparecem em `height_m` e `depth_m` no bloco `metadata` das séries e no cabeçalho do CSV; os dados
+  e as flags não mudam. Ref. interna: sql/292.
+
 ## 26/11/2026
 
 - A estação 54 (METOCEAN OPERANTAR - PINGUIM, boia OCAS) passa do REMObs para o PNBOIA desde 26/11/2026 12:05: o

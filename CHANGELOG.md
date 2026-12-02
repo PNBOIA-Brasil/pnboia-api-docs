@@ -5,6 +5,14 @@ correções, requalificações) ficam em [MUDANCAS_NOS_DADOS.md](MUDANCAS_NOS_DA
 `GET https://api-boias.remobs.com.br/changelog` devolve este mesmo arquivo; a versão em produção aparece em
 `/openapi.json` (`info.version`).
 
+## 2.37.2 (02/12/2026)
+
+- `GET /v2/moored/data?response_type=bufr`: a mensagem passa a usar só os períodos em que a boia está fundeada (a
+  posição enviada é a de referência do fundeio; uma boia à deriva não gera BUFR). O nome da estação, limitado a 20
+  caracteres, perde o código do casco e o tipo de plataforma quando não cabe, em vez de ser cortado. O cabeçalho
+  passa a indicar observação de boia (subcategoria internacional 25).
+- Tutoriais PT 1.33 / EN 1.30.
+
 ## 2.37.1 (30/11/2026)
 
 - `GET /v2/moored/data?response_type=bufr`: os valores marcados como suspeitos pelo controle de qualidade (flag 3)

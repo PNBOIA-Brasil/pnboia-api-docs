@@ -1,11 +1,6 @@
 # API REMObs/PNBOIA: documentação e mudanças
 
-Este repositório é o endereço único para quem usa a API de dados do REMObs e do PNBOIA (boias fundeadas, gliders,
-sailbuoys, flutuadores Argo e derivadores). Aqui ficam a documentação, o registro do que muda em cada versão da API e
-o registro do que muda **nos dados** que a API devolve. É a referência oficial da API: o que está aqui vale sobre
-qualquer outro documento, e-mail ou cópia dos tutoriais. Toda mudança é registrada aqui no dia em que entra em produção.
-
-O código da API não está neste repositório; aqui está o que um usuário precisa para consumi-la e acompanhá-la.
+Este repositório é o endereço único para quem usa a API de dados do REMObs e do PNBOIA (boias fundeadas, gliders, sailbuoys, flutuadores Argo e derivadores). Aqui ficam a documentação, o registro do que muda em cada versão da API e o registro do que muda nos dados que a API devolve. É a referência oficial da API.
 
 ## A API
 
@@ -17,21 +12,13 @@ O código da API não está neste repositório; aqui está o que um usuário pre
 | Especificação OpenAPI | `https://api-boias.remobs.com.br/openapi.json` (cópia da versão 2.39.0 em [docs/openapi-2.39.0.json](docs/openapi-2.39.0.json)) |
 | Login (token) | `POST https://api-controle-usuarios.remobs.com.br/auth/login` |
 | Rota sem token | `GET /public/moored/stations` (posição e estado das estações, sem medições) |
-| Painel | `https://www.dashboard.remobs.com.br` |
+| Dashboard | `https://www.dashboard.remobs.com.br` |
 
-O `/v1` antigo (tabelas largas como `bmobr_general`, autenticação por `?token=`) continua respondendo, mas está em
-descontinuação: não use em integrações novas. A desativação será registrada aqui.
+O `/v1` antigo (tabelas largas como `bmobr_general`, autenticação por `?token=`) continua respondendo, mas está em descontinuação: não use em integrações novas. A desativação será registrada aqui.
 
 ### Acesso
 
-O login é o mesmo do painel. O usuário e a senha são fornecidos pela equipe do REMObs; para pedir acesso, abra uma
-issue neste repositório. O login devolve um token (JWT) que vale cerca de 1 hora e vai no cabeçalho
-`Authorization: Bearer <token>` de cada chamada. Não grave o token no código: um coletor automático faz o login no
-início de cada execução, ou de novo ao receber `401`.
-
-O que cada usuário vê depende das permissões do seu perfil: plataformas (boias, glider, sailbuoy, Argo, derivadores),
-resolução (integral ou sinótica, informada no cabeçalho `X-Data-Resolution`) e períodos (informados no cabeçalho
-`X-Data-Periods`). Os detalhes estão no tutorial.
+O login é o mesmo do dashboard. O usuário e a senha são fornecidos pela equipe do REMObs, e o auto-cadastro será implementado em breve. O login devolve um token (JWT) que vale cerca de 1 hora e vai no cabeçalho `Authorization: Bearer <token>` de cada chamada. Não grave o token no código: um coletor automático faz o login no início de cada execução, ou de novo ao receber `401`.
 
 ### Início rápido
 
@@ -47,10 +34,10 @@ curl "https://api-boias.remobs.com.br/v2/buoys" -H "Authorization: Bearer <acces
 
 ## Documentação
 
-- [Tutorial em português](docs/API_REMObs_Tutorial_PT-BR.md) (versão 1.34, também em
+- [Tutorial em português](docs/API_REMObs_Tutorial_PT-BR.md) (versão 1.35, também em
   [PDF](docs/API_REMObs_Tutorial_PT-BR.pdf)): todas as rotas, parâmetros, formatos de resposta (`json`, `csv`,
   `csv_wide`, `netcdf`, `html`), controle de qualidade QARTOD e exemplos com `curl` e Python.
-- [Tutorial em inglês](docs/API_REMObs_Tutorial_EN.md) (versão 1.31, também em [PDF](docs/API_REMObs_Tutorial_EN.pdf)).
+- [Tutorial em inglês](docs/API_REMObs_Tutorial_EN.md) (versão 1.32, também em [PDF](docs/API_REMObs_Tutorial_EN.pdf)).
 - [Especificação OpenAPI da versão 2.39.0](docs/openapi-2.39.0.json): o contrato formal, para gerar clientes.
 
 ## Como acompanhar as mudanças

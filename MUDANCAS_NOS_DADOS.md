@@ -4,41 +4,34 @@ O que muda nos dados que a API devolve, mesmo sem versão nova da API: estaçõe
 mudam de estação, correções em massa, requalificações. A mais nova primeiro. Datas e horas em UTC. "Ref. interna" é o
 número da migração no banco, para rastreio pela equipe.
 
-Mudanças da API (rotas, campos, formatos) ficam no [CHANGELOG.md](CHANGELOG.md). O que tratamos como mudança que
-quebra clientes, e com que antecedência avisamos, está em [COMPATIBILIDADE.md](COMPATIBILIDADE.md).
-
-## Propostas em discussão (ainda não aplicadas)
-
-> **Aguardando aprovação da equipe.** Nada desta seção está em produção. Quando for aplicado, entra abaixo com a data.
-
-1. **Bacia de Campos:** o fundeio da AX23 de agosto a setembro de 2023 ficou a 157 km do ponto atual da estação 37,
-   na quebra da plataforma (cerca de 240 m de lâmina d'água, contra cerca de 2.200 m hoje). Ele passaria do
-   `buoy_id` 37 para um `buoy_id` novo, o 21 (METOCEAN BACIA DE CAMPOS - TARTARUGA VERDE). Efeito na API: o 21
-   aparece com agosto e setembro de 2023, e a série do 37 passa a começar em 2025.
-2. **Nomes:** as estações das bacias de Santos e de Campos passariam a usar o nome do campo de petróleo mais próximo,
-   e nenhuma estação levaria mais o casco no nome (o casco aparece nos metadados). Os `buoy_id` não mudam.
-
-   | buoy_id | Nome atual | Nome proposto |
-   |---|---|---|
-   | 2 | METOCEAN BACIA DE SANTOS - AX23 | METOCEAN BACIA DE SANTOS - TUPI |
-   | 36 | METOCEAN BACIA DE SANTOS - AX24 | METOCEAN BACIA DE SANTOS - SAPINHOA |
-   | 22 | METOCEAN BACIA DE CAMPOS - BM02 | METOCEAN BACIA DE CAMPOS - MARLIM |
-   | 37 | METOCEAN BACIA DE CAMPOS - AX24 | METOCEAN BACIA DE CAMPOS - ALBACORA |
-   | 21 | (novo) | METOCEAN BACIA DE CAMPOS - TARTARUGA VERDE |
-   | 43 | METOCEAN FOZ DO AMAZONAS - AX26 | METOCEAN BACIA DA FOZ DO AMAZONAS - MORPHO |
-   | 47 | METOCEAN PELOTAS - BM03 | METOCEAN BACIA DE PELOTAS |
-   | 46 | METOCEAN ITAJAI - AX25 | METOCEAN ITAJAI |
-   | 45 | METOCEAN MINUANO - AX39 | METOCEAN MINUANO |
-   | 39 | SPOTTER NATAL | SPOTTER AREIA BRANCA |
-
-3. **Spotters do Rio Grande do Norte:** o `buoy_id` 39 (SPOTTER NATAL) sempre esteve no Terminal Salineiro
-   (Porto-Ilha) de Areia Branca, a cerca de 210 km de Natal; passaria a se chamar SPOTTER AREIA BRANCA, sem mudar
-   `buoy_id` nem dados.
-
-Use o `buoy_id` como chave, não o nome.
+Mudanças da API (rotas, campos, formatos) ficam no [CHANGELOG.md](CHANGELOG.md). Use o `buoy_id` como chave, não o
+nome da estação.
 
 ## 07/12/2026
 
+- Nomes das estações. As estações da Petrobras passam a usar a sigla da bacia: 2 METOCEAN BS1 e 36 METOCEAN BS2
+  (Bacia de Santos), 22 METOCEAN BC1 e 37 METOCEAN BC2 (Bacia de Campos). As estações 43, 45, 46 e 47 perdem o código
+  do casco no fim do nome e ficam METOCEAN FOZ DO AMAZONAS, METOCEAN MINUANO, METOCEAN ITAJAI e METOCEAN PELOTAS; o
+  casco de cada período continua no nome do período (`operating_history[].name`) e nos metadados. A 39 passa a
+  SPOTTER AREIA BRANCA: ela sempre esteve no Terminal Salineiro de Areia Branca (RN), a cerca de 210 km de Natal. Os
+  `buoy_id` não mudam. Ref. interna: sql/317.
+- Estação nova 21, METOCEAN BC0. O fundeio da AX23 de 16/08 a 18/09/2023, que ficou a cerca de 155 km do ponto em que
+  a estação 37 está desde 2025, sai da 37 e passa a ser a estação 21, com a deriva e o recolhimento que vieram em
+  seguida, até 25/09/2023. A série da 37 passa a começar em 20/05/2025; os dados de agosto e setembro de 2023 estão agora no
+  `buoy_id` 21, com os mesmos valores e flags. Ref. interna: sql/317.
+- Controle de qualidade das boias fundeadas, com todo o histórico requalificado. O teste de pico passa a marcar só o
+  ponto que sobe e volta, e não mais os vizinhos de um pico nem os degraus; os períodos de pico e médio das ondas
+  deixam de passar por ele; e a temperatura da superfície do mar das estações 37, 43, 47, 51 e 54, que vem com passo
+  de 0,1 °C, só fica suspeita depois de 24 h sem variar. Cerca de 47 mil valores passam de suspeito ou reprovado para
+  bom, sobretudo corrente (estações 4, 5, 9, 10, 17 e 48), ondas, vento, pressão e temperatura da água. A
+  requalificação também levou ao histórico regras que já valiam para o dado novo, e cerca de 23 mil valores passam a
+  suspeito ou reprovado, quase todos o espalhamento direcional das ondas da 45 em 2002-2004, a altura máxima de onda
+  da 11 e o período de pico acima de 20 s da 39. Só as flags mudam. Ref. interna: sql/315.
+- Estações 10 (METOCEAN SANTOS) e 16 (METOCEAN RECIFE): a velocidade de corrente das amostras em que a direção vem como
+  511, código de falta de dado do ADCP dessas boias, passa a reprovada: 14 valores em 15/10/2014 na 10 e 469 de
+  26/09/2013 a 22/04/2014 na 16. Ref. interna: sql/313.
+- Estação 41 (SPOTTER PECEM): 10 temperaturas dos sensores da linha de fundeio (1 e 10 m) de 10/06/2025, 20:08 a
+  20:48, apareciam como do sensor de 0 m do casco; passam para os sensores certos. Ref. interna: sql/312.
 - Estações antárticas: temperatura abaixo de zero deixa de sair suspeita só por estar abaixo de zero. Na estação 54
   (METOCEAN OPERANTAR - PINGUIM), a temperatura do ar entre -4 e 0 °C passa de flag 3 para flag 1 desde o fundeio de
   03/12/2026 (40 leituras). Nas estações 24, 25 e 26 (Spotters OPERANTAR), a temperatura da superfície do mar entre -2 e

@@ -107,7 +107,7 @@ Daqui em diante os exemplos usam `$BASE` e `$TOKEN`. Lembre-se de que o **login 
 
 A API é exposta no servidor de dados (`$BASE`) com o prefixo público `/v2`; o **login fica em outro servidor** (`https://api-controle-usuarios.remobs.com.br`, ver "Autenticação com JWT").
 
-O servidor de dados responde em `https://api-boias.remobs.com.br` (HTTPS). Qualquer mudança de endereço será avisada com antecedência no repositório de documentação da API. Recomendamos manter a URL base configurável (variável de ambiente ou arquivo de configuração) para que uma troca não exija mudança de código.
+O servidor de dados responde em `https://api-boias.remobs.com.br` (HTTPS). Qualquer mudança de endereço será registrada no repositório de documentação da API. Recomendamos manter a URL base configurável (variável de ambiente ou arquivo de configuração) para que uma troca não exija mudança de código.
 
 > **Hoje, não use `dados.pnboia.org`.** Esse endereço ainda aponta para o servidor antigo, que roda uma versão anterior da API e lê outro banco de dados. O Swagger dele se parece com o deste servidor, mas as respostas não são as mesmas, e as rotas de dados `/v2` de lá (como `/v2/moored/data`) respondem `500`. Até o aviso de migração, use sempre `$BASE`.
 
@@ -127,7 +127,7 @@ No Swagger, você pode:
 
 ### Migração incremental (os endpoints antigos continuam ativos)
 
-Para aqueles que já consumiam a API original (autenticação `?token=` e tabelas largas como `bmobr_general`, `axys_general`, com colunas `wspd1`, `swvht1`, etc): esses endpoints antigos continuam respondendo normalmente neste mesmo servidor, e só serão desativados com aviso prévio.
+Para aqueles que já consumiam a API original (autenticação `?token=` e tabelas largas como `bmobr_general`, `axys_general`, com colunas `wspd1`, `swvht1`, etc): esses endpoints antigos continuam respondendo normalmente neste mesmo servidor, e a desativação deles será registrada no repositório de documentação da API.
 
 ## Autenticação com JWT
 

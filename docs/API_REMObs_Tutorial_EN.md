@@ -107,7 +107,7 @@ From here on the examples use `$BASE` and `$TOKEN`. Remember that **login is on 
 
 The API is exposed on the data server (`$BASE`) under the public prefix `/v2`; the **login is on a different server** (`https://api-controle-usuarios.remobs.com.br`, see "Authentication with JWT").
 
-The data server responds at `https://api-boias.remobs.com.br` (HTTPS). Any address change will be announced in advance in the API documentation repository. We recommend keeping the base URL configurable (environment variable or configuration file) so that a switch does not require a code change.
+The data server responds at `https://api-boias.remobs.com.br` (HTTPS). Any address change will be recorded in the API documentation repository. We recommend keeping the base URL configurable (environment variable or configuration file) so that a switch does not require a code change.
 
 > **For now, do not use `dados.pnboia.org`.** That address still points to the old server, which runs an earlier version of the API and reads a different database. Its Swagger looks like this server's, but the responses are not the same, and the `/v2` data routes there (such as `/v2/moored/data`) respond `500`. Until the migration notice, always use `$BASE`.
 
@@ -127,7 +127,7 @@ In Swagger, you can:
 
 ### Incremental migration (the old endpoints remain active)
 
-For those who already consumed the original API (`?token=` authentication and wide tables such as `bmobr_general`, `axys_general`, with columns `wspd1`, `swvht1`, etc.): those old endpoints continue to respond normally on this same server, and will only be disabled with prior notice.
+For those who already consumed the original API (`?token=` authentication and wide tables such as `bmobr_general`, `axys_general`, with columns `wspd1`, `swvht1`, etc.): those old endpoints continue to respond normally on this same server, and their shutdown will be recorded in the API documentation repository.
 
 ## Authentication with JWT
 

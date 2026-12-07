@@ -2,8 +2,8 @@
 
 Este repositório é o endereço único para quem usa a API de dados do REMObs e do PNBOIA (boias fundeadas, gliders,
 sailbuoys, flutuadores Argo e derivadores). Aqui ficam a documentação, o registro do que muda em cada versão da API e
-o registro do que muda **nos dados** que a API devolve. Desde 08/11/2026, toda mudança é anunciada aqui antes ou no
-mesmo dia em que entra em produção.
+o registro do que muda **nos dados** que a API devolve. É a referência oficial da API: o que está aqui vale sobre
+qualquer outro documento, e-mail ou cópia dos tutoriais. Toda mudança é registrada aqui no dia em que entra em produção.
 
 O código da API não está neste repositório; aqui está o que um usuário precisa para consumi-la e acompanhá-la.
 
@@ -20,8 +20,7 @@ O código da API não está neste repositório; aqui está o que um usuário pre
 | Painel | `https://www.dashboard.remobs.com.br` |
 
 O `/v1` antigo (tabelas largas como `bmobr_general`, autenticação por `?token=`) continua respondendo, mas está em
-descontinuação: não use em integrações novas. A desativação será anunciada aqui com antecedência (ver
-[COMPATIBILIDADE.md](COMPATIBILIDADE.md)).
+descontinuação: não use em integrações novas. A desativação será registrada aqui.
 
 ### Acesso
 
@@ -62,8 +61,7 @@ curl "https://api-boias.remobs.com.br/v2/buoys" -H "Authorization: Bearer <acces
   entrada diz a data, o que mudou e quais `buoy_id` são afetados.
 - **Releases:** cada versão da API em produção vira uma Release deste repositório (tag `vX.Y.Z`), com as notas da
   versão e os tutoriais em PDF. Para ser avisado por e-mail: botão **Watch**, opção **Custom**, marque **Releases**.
-- [COMPATIBILIDADE.md](COMPATIBILIDADE.md): o que tratamos como mudança que quebra clientes e com que antecedência ela
-  é avisada.
+- [COMPATIBILIDADE.md](COMPATIBILIDADE.md): como as versões são numeradas e o que esperamos de quem integra.
 
 Recomendações para quem integra: use o `buoy_id` como chave (os nomes das estações podem mudar), leia o JSON
 tolerando campos novos e leia CSV pelo nome da coluna, não pela posição.
@@ -83,7 +81,8 @@ cada perfil (seção "Acesso" acima).
 ## English
 
 This repository is the single place for users of the REMObs/PNBOIA data API (moored buoys, gliders, sailbuoys, Argo
-floats and drifters): documentation, the API changelog and the log of changes to the **data** the API returns.
+floats and drifters): documentation, the API changelog and the log of changes to the **data** the API returns. It is
+the official reference for the API: what is here prevails over any other document, e-mail or copy of the tutorials.
 
 - Data server: `https://api-boias.remobs.com.br`, surface `/v2` (`/v1/reform` is an identical alias). Interactive
   docs at `/docs`, OpenAPI at `/openapi.json` (snapshot of 2.38.0 in [docs/](docs/openapi-2.38.0.json)).
@@ -92,5 +91,5 @@ floats and drifters): documentation, the API changelog and the log of changes to
   access, open an issue.
 - Tutorial in English: [docs/API_REMObs_Tutorial_EN.md](docs/API_REMObs_Tutorial_EN.md) (also as PDF).
 - Changes: [CHANGELOG.md](CHANGELOG.md) (API), [MUDANCAS_NOS_DADOS.md](MUDANCAS_NOS_DADOS.md) (data, in Portuguese),
-  one GitHub Release per production version (Watch > Custom > Releases to be notified), compatibility policy in
-  [COMPATIBILIDADE.md](COMPATIBILIDADE.md). Use `buoy_id` as the key, not the station name.
+  one GitHub Release per production version (Watch > Custom > Releases to be notified), versioning and what we expect
+  from integrators in [COMPATIBILIDADE.md](COMPATIBILIDADE.md). Use `buoy_id` as the key, not the station name.

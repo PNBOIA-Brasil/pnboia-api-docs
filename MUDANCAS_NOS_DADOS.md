@@ -37,6 +37,14 @@ quebra clientes, e com que antecedência avisamos, está em [COMPATIBILIDADE.md]
 
 Use o `buoy_id` como chave, não o nome.
 
+## 07/12/2026
+
+- Estações antárticas: temperatura abaixo de zero deixa de sair suspeita só por estar abaixo de zero. Na estação 54
+  (METOCEAN OPERANTAR - PINGUIM), a temperatura do ar entre -4 e 0 °C passa de flag 3 para flag 1 desde o fundeio de
+  03/12/2026 (40 leituras). Nas estações 24, 25 e 26 (Spotters OPERANTAR), a temperatura da superfície do mar entre -2 e
+  0 °C passa de flag 3 para flag 1 em 1.160 leituras de dez/2021 a fev/2024, quase todas da estação 26 em
+  nov/2022 a fev/2023. Os valores não mudam. Ref. interna: sql/314.
+
 ## 30/11/2026
 
 - As estações 31 (SPOTTER CABO FRIO - UFF), 39 (SPOTTER NATAL), 40 (SPOTTER SAO MIGUEL), 41 (SPOTTER PECEM), 49

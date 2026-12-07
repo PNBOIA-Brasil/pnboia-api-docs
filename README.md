@@ -9,7 +9,7 @@ Este repositório é o endereço único para quem usa a API de dados do REMObs e
 | Servidor de dados | `https://api-boias.remobs.com.br` |
 | Superfície recomendada | `/v2` (o prefixo `/v1/reform` é um alias idêntico, mantido para clientes existentes) |
 | Documentação interativa | `https://api-boias.remobs.com.br/docs` (Swagger) |
-| Especificação OpenAPI | `https://api-boias.remobs.com.br/openapi.json` (cópia da versão 2.39.0 em [docs/openapi-2.39.0.json](docs/openapi-2.39.0.json)) |
+| Especificação OpenAPI | `https://api-boias.remobs.com.br/openapi.json` (a de cada versão vai anexada à [Release](../../releases) da versão) |
 | Login (token) | `POST https://api-controle-usuarios.remobs.com.br/auth/login` |
 | Rota sem token | `GET /public/moored/stations` (posição e estado das estações, sem medições) |
 | Dashboard | `https://www.dashboard.remobs.com.br` |
@@ -38,7 +38,8 @@ curl "https://api-boias.remobs.com.br/v2/buoys" -H "Authorization: Bearer <acces
   [PDF](docs/API_REMObs_Tutorial_PT-BR.pdf)): todas as rotas, parâmetros, formatos de resposta (`json`, `csv`,
   `csv_wide`, `netcdf`, `html`), controle de qualidade QARTOD e exemplos com `curl` e Python.
 - [Tutorial em inglês](docs/API_REMObs_Tutorial_EN.md) (versão 1.32, também em [PDF](docs/API_REMObs_Tutorial_EN.pdf)).
-- [Especificação OpenAPI da versão 2.39.0](docs/openapi-2.39.0.json): o contrato formal, para gerar clientes.
+- Especificação OpenAPI (`https://api-boias.remobs.com.br/openapi.json`): a descrição completa das rotas e dos campos,
+  em JSON, que ferramentas como Swagger, Postman e geradores de código leem direto.
 
 ## Como acompanhar as mudanças
 
@@ -47,7 +48,7 @@ curl "https://api-boias.remobs.com.br/v2/buoys" -H "Authorization: Bearer <acces
   API: estações divididas ou renomeadas, períodos que mudam de estação, correções em massa, requalificações. Cada
   entrada diz a data, o que mudou e quais `buoy_id` são afetados.
 - **Releases:** cada versão da API em produção vira uma Release deste repositório (tag `vX.Y.Z`), com as notas da
-  versão e os tutoriais em PDF. Para ser avisado por e-mail: botão **Watch**, opção **Custom**, marque **Releases**.
+  versão, os tutoriais em PDF e a especificação OpenAPI. Para ser avisado por e-mail: botão **Watch**, opção **Custom**, marque **Releases**.
 - [COMPATIBILIDADE.md](COMPATIBILIDADE.md): como as versões são numeradas e o que esperamos de quem integra.
 
 Recomendações para quem integra: use o `buoy_id` como chave (os nomes das estações podem mudar), leia o JSON
@@ -72,7 +73,7 @@ floats and drifters): documentation, the API changelog and the log of changes to
 the official reference for the API: what is here prevails over any other document, e-mail or copy of the tutorials.
 
 - Data server: `https://api-boias.remobs.com.br`, surface `/v2` (`/v1/reform` is an identical alias). Interactive
-  docs at `/docs`, OpenAPI at `/openapi.json` (snapshot of 2.39.0 in [docs/](docs/openapi-2.39.0.json)).
+  docs at `/docs`, OpenAPI at `/openapi.json` (each version's copy is attached to its Release).
 - Login: `POST https://api-controle-usuarios.remobs.com.br/auth/login` with the same credentials as the dashboard
   (`https://www.dashboard.remobs.com.br`); send the returned JWT as `Authorization: Bearer <token>`. To request
   access, open an issue.

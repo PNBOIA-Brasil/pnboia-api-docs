@@ -1,6 +1,6 @@
 # REMObs API Usage Tutorial (with JWT authentication)
 
-**Document version:** 1.31  ·  **Date:** 2026-12-07  ·  **Contact:** REMObs team (through the issues of the public API documentation repository)
+**Document version:** 1.32  ·  **Date:** 2026-12-07  ·  **Contact:** REMObs team (through the issues of the public API documentation repository)
 
 > Public copy of this tutorial, published in the API documentation repository (public address of the data server, without the team's internal-use sections). Written for API **2.31.0**; where an earlier version behaves differently, the text says so.
 
@@ -460,7 +460,7 @@ curl -X GET "$BASE/v2/buoys?status=true" -H "Authorization: Bearer $TOKEN"
 [
   {
     "id": 43,
-    "name": "METOCEAN FOZ DO AMAZONAS - AX26",
+    "name": "METOCEAN FOZ DO AMAZONAS",
     "buoy_type": "BMOBR",
     "latitude": 4.0416,
     "longitude": -47.7224,
@@ -530,7 +530,7 @@ curl -X GET "$BASE/v2/moored/data?buoy_id=43&start_date=2026-08-01&end_date=2026
 {
   "station": {
     "buoy_id": 43,
-    "name": "METOCEAN FOZ DO AMAZONAS - AX26",
+    "name": "METOCEAN FOZ DO AMAZONAS",
     "latitude": 4.0416,
     "longitude": -47.7224
   },
@@ -706,7 +706,7 @@ curl -X GET "$BASE/v2/moored/latest?variable=sea_surface_temperature" -H "Author
 [
   {
     "buoy_id": 43,
-    "buoy_name": "METOCEAN FOZ DO AMAZONAS - AX26",
+    "buoy_name": "METOCEAN FOZ DO AMAZONAS",
     "buoy_type": "BMOBR",
     "latitude": 4.0416,
     "longitude": -47.7224,
@@ -766,7 +766,7 @@ curl -X GET "$BASE/v2/moored/adcp?buoy_id=43&variable=sea_water_speed" -H "Autho
 
 **Route:** `GET /v2/moored/metadata`
 
-**What it does:** returns complete metadata of a buoy in a single document: station identity, hull (manufacturer/model/diameter/weight), parameters actually measured (flat list and grouped per sensor), operating history by period with the sensor configuration in each period, and the QARTOD flag legend.
+**What it does:** returns complete metadata of a buoy in a single document: station identity, hull (hull number/manufacturer/model/diameter/weight), parameters actually measured (flat list and grouped per sensor), operating history by period with the sensor configuration in each period, and the QARTOD flag legend.
 
 This route is **not** restricted to the public periods: `operating_history` always lists **every** period of the station (including `LANCAMENTO`, `MANUTENCAO`, `GAP`, etc.), as its deployment history. Only the data routes apply the public view (see "Public and internal periods").
 
@@ -775,6 +775,8 @@ This route is **not** restricted to the public periods: `operating_history` alwa
 - `buoy_id` (required)
 - `register_id` (optional): id of a mooring period (exposed in `operating_history[].register_id`). When given, the document describes **that period**: `station` (the period's mode, position, depth, dates), `hull` (that period's hull, since hulls rotate between stations), the `name` (the period register's name, e.g. "METOCEAN FOZ DO AMAZONAS - BM01") and the parameters (flat and per sensor) are scoped to that period. Without `register_id`, the response is the current snapshot + historical union (original behavior).
 - `response_type`: `json` (default, structured) or `txt` (download `.txt`)
+
+`hull.hull_number` (since 2.39.0) is the hull's number ("AX26", "BM03", "SPOT-30404R"). Since 07/12/2026 station names no longer end in the hull code (station 37 is METOCEAN BC2); each period's hull stays in the period name (`operating_history[].name`).
 
 **Example:**
 
@@ -790,7 +792,7 @@ curl -X GET "$BASE/v2/moored/metadata?buoy_id=43&register_id=424" -H "Authorizat
 {
   "station": {
     "buoy_id": 43,
-    "name": "METOCEAN FOZ DO AMAZONAS - AX26",
+    "name": "METOCEAN FOZ DO AMAZONAS",
     "situacao": "FUNDEADA",
     "status": true,
     "last_date_time": "2026-11-08 17:00:00",
@@ -801,6 +803,7 @@ curl -X GET "$BASE/v2/moored/metadata?buoy_id=43&register_id=424" -H "Authorizat
     "generated_at": "2026-11-08 18:58:37 UTC"
   },
   "hull": {
+    "hull_number": "AX26",
     "manufacturer": "AXYS",
     "model": "AXYS-3M",
     "diameter_m": 3.4,
@@ -1530,7 +1533,7 @@ curl -X GET "$BASE/public/moored/stations"
 [
   {
     "id": 43,
-    "name": "METOCEAN FOZ DO AMAZONAS - AX26",
+    "name": "METOCEAN FOZ DO AMAZONAS",
     "local": "Campo Morfo, AP",
     "latitude": 4.0416,
     "longitude": -47.7224,

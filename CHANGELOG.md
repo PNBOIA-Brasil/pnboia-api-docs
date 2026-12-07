@@ -5,6 +5,13 @@ correções, requalificações) ficam em [MUDANCAS_NOS_DADOS.md](MUDANCAS_NOS_DA
 `GET https://api-boias.remobs.com.br/changelog` devolve este mesmo arquivo; a versão em produção aparece em
 `/openapi.json` (`info.version`).
 
+## 2.39.0 (07/12/2026)
+
+- `GET /v2/moored/metadata`: novo campo `hull.hull_number`, o número do casco ("AX19", "BM03", "SPOT-30404R") do
+  período escolhido ou, sem `register_id`, o casco atual da estação. O `.txt` de metadados ganha a linha "Casco". Desde
+  07/12/2026 o nome da estação não termina mais no código do casco (ver MUDANCAS_NOS_DADOS.md).
+- Tutoriais PT 1.35 / EN 1.32.
+
 ## 2.38.0 (07/12/2026)
 
 - `GET /v2/moored/metadata`: no histórico de funcionamento, o mesmo sensor instalado em várias alturas ou

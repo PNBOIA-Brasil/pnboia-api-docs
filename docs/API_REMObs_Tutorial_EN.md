@@ -1,6 +1,6 @@
 # REMObs API Usage Tutorial (with JWT authentication)
 
-**Document version:** 1.30  ·  **Date:** 2026-12-02  ·  **Contact:** REMObs team (through the issues of the public API documentation repository)
+**Document version:** 1.31  ·  **Date:** 2026-12-07  ·  **Contact:** REMObs team (through the issues of the public API documentation repository)
 
 > Public copy of this tutorial, published in the API documentation repository (public address of the data server, without the team's internal-use sections). Written for API **2.31.0**; where an earlier version behaves differently, the text says so.
 
@@ -899,6 +899,20 @@ curl -X GET "$BASE/v2/moored/metadata?buoy_id=43&register_id=424" -H "Authorizat
 > For a summarized ADCP, `depth_m` is absent (use the range). Point sensors
 > (anemometer, barometer, etc.) remain as one entry each, with `height_m`
 > or `depth_m`.
+
+> **Same sensor at several positions (since 2.38.0).** When a period has the
+> same sensor (model and serial number) installed at more than one height or
+> depth, such as the three temperature sensors on a Spotter's mooring line, it
+> becomes **a single entry**, with the positions in `depths_m` / `heights_m`
+> (and `depth_m` / `height_m` absent). These lists hold only the positions that
+> **sent data in the period**; those installed but silent go to
+> `depths_without_data_m` / `heights_without_data_m`. `has_data` tells whether
+> the sensor sent at least one usable value (flag 1 to 3) in the period; on a
+> single-position sensor, `has_data: false` marks a silent sensor. A position
+> that never sent data in any period of the station is not listed. In a period
+> with no data at all, the list comes out as registered, without these marks.
+> Example (station 41, Spotter Pecém, period 2025-04-06 to 2025-06-10):
+> `{"sensor": "SOFAR Temperature Sensor", "depths_m": [1.0, 10.0], "depths_without_data_m": [20.0], "has_data": true}`.
 
 **When to use:**
 

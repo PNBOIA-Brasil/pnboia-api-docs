@@ -1,6 +1,6 @@
 # Tutorial de Uso da API REMObs (com autenticação JWT)
 
-**Versão do documento:** 1.33  ·  **Data:** 2026-12-02  ·  **Contato:** equipe REMObs (pelas issues do repositório público de documentação da API)
+**Versão do documento:** 1.34  ·  **Data:** 2026-12-07  ·  **Contato:** equipe REMObs (pelas issues do repositório público de documentação da API)
 
 > Cópia pública deste tutorial, publicada no repositório de documentação da API (endereço público do servidor de dados, sem as seções de uso interno da equipe). Escrita para a API **2.31.0**; onde uma versão anterior se comporta de outro jeito, o texto diz.
 
@@ -898,6 +898,20 @@ curl -X GET "$BASE/v2/moored/metadata?buoy_id=43&register_id=424" -H "Authorizat
 > Para um ADCP resumido, `depth_m` fica ausente (use a faixa). Sensores pontuais
 > (anemômetro, barômetro etc.) permanecem como uma entrada cada, com `height_m`
 > ou `depth_m`.
+
+> **Mesmo sensor em várias posições (desde a 2.38.0).** Quando um período tem o
+> mesmo sensor (modelo e número de série) instalado em mais de uma altura ou
+> profundidade, como os três sensores de temperatura da linha de fundeio de uma
+> Spotter, ele vira **uma entrada só**, com as posições em `depths_m` /
+> `heights_m` (e `depth_m` / `height_m` ausentes). Essas listas trazem só as
+> posições que **mandaram dado no período**; as que estavam instaladas mas não
+> mandaram nada vão em `depths_without_data_m` / `heights_without_data_m`.
+> `has_data` diz se o sensor mandou ao menos um dado aproveitável (flag 1 a 3) no
+> período; num sensor de posição única, `has_data: false` marca o sensor mudo.
+> Uma posição que nunca mandou dado em nenhum período da estação não aparece.
+> Num período sem dado nenhum, a lista sai como cadastrada, sem essas marcas.
+> Exemplo (estação 41, Spotter Pecém, período de 06/04 a 10/06/2025):
+> `{"sensor": "SOFAR Temperature Sensor", "depths_m": [1.0, 10.0], "depths_without_data_m": [20.0], "has_data": true}`.
 
 **Quando usar:**
 

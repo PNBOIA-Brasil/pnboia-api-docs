@@ -5,6 +5,15 @@ correções, requalificações) ficam em [MUDANCAS_NOS_DADOS.md](MUDANCAS_NOS_DA
 `GET https://api-boias.remobs.com.br/changelog` devolve este mesmo arquivo; a versão em produção aparece em
 `/openapi.json` (`info.version`).
 
+## 2.38.0 (07/12/2026)
+
+- `GET /v2/moored/metadata`: no histórico de funcionamento, o mesmo sensor instalado em várias alturas ou
+  profundidades num período vira uma entrada só, com as posições em `depths_m` / `heights_m`. Novos campos
+  `depths_without_data_m` / `heights_without_data_m` (posições instaladas que não mandaram dado no período) e
+  `has_data`. Posições que nunca mandaram dado na estação deixam de aparecer. O `.txt` de metadados segue o mesmo
+  formato ("profundidades 1 e 10 m; 20 m sem dados").
+- Tutoriais PT 1.34 / EN 1.31.
+
 ## 2.37.2 (02/12/2026)
 
 - `GET /v2/moored/data?response_type=bufr`: a mensagem passa a usar só os períodos em que a boia está fundeada (a

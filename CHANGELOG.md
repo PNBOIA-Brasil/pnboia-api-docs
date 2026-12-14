@@ -5,6 +5,13 @@ correções, requalificações) ficam em [MUDANCAS_NOS_DADOS.md](MUDANCAS_NOS_DA
 `GET https://api-boias.remobs.com.br/changelog` devolve este mesmo arquivo; a versão em produção aparece em
 `/openapi.json` (`info.version`).
 
+## 2.39.1 (14/12/2026)
+
+- `/v1` (legado): `qualified_data/bmobr_qartod` passa a aceitar as estações 21, 47 e 54, que antes recebiam erro 400.
+  `/v1/info/metadata?response_type=txt` voltou a funcionar (dava erro 500 em todas as estações) e lista as flags
+  QARTOD (1, 2, 3, 4 e 9). No catálogo da v1 (`/v1/info/available_buoys`), o campo `api_endpoint` passou a apontar
+  para rotas que existem; antes algumas não existiam ou não tinham dados.
+
 ## 2.39.0 (07/12/2026)
 
 - `GET /v2/moored/metadata`: novo campo `hull.hull_number`, o número do casco ("AX19", "BM03", "SPOT-30404R") do

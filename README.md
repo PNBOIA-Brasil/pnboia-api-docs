@@ -34,10 +34,10 @@ curl "https://api-boias.remobs.com.br/v2/buoys" -H "Authorization: Bearer <acces
 
 ## Documentação
 
-- [Tutorial em português](docs/API_REMObs_Tutorial_PT-BR.md) (versão 1.35, também em
+- [Tutorial em português](docs/API_REMObs_Tutorial_PT-BR.md) (versão 1.36, também em
   [PDF](docs/API_REMObs_Tutorial_PT-BR.pdf)): todas as rotas, parâmetros, formatos de resposta (`json`, `csv`,
   `csv_wide`, `netcdf`, `html`), controle de qualidade QARTOD e exemplos com `curl` e Python.
-- [Tutorial em inglês](docs/API_REMObs_Tutorial_EN.md) (versão 1.32, também em [PDF](docs/API_REMObs_Tutorial_EN.pdf)).
+- [Tutorial em inglês](docs/API_REMObs_Tutorial_EN.md) (versão 1.33, também em [PDF](docs/API_REMObs_Tutorial_EN.pdf)).
 - Especificação OpenAPI (`https://api-boias.remobs.com.br/openapi.json`): a descrição completa das rotas e dos campos,
   em JSON, que ferramentas como Swagger, Postman e geradores de código leem direto.
 

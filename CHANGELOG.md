@@ -5,6 +5,14 @@ correções, requalificações) ficam em [MUDANCAS_NOS_DADOS.md](MUDANCAS_NOS_DA
 `GET https://api-boias.remobs.com.br/changelog` devolve este mesmo arquivo; a versão em produção aparece em
 `/openapi.json` (`info.version`).
 
+## 2.40.0 (16/12/2026)
+
+- Novas rotas `GET /v2/drifting_spotter/registries`, `/observations` e `/track`: os Spotters à deriva da parceria
+  com a SOFAR (ondas, vento, temperatura da superfície do mar e trajetória). Só para usuários com o perfil
+  `dados-integrais`.
+- As rotas `/v1/drift` (legado) foram desativadas; os dados dos Spotters à deriva estão nas rotas novas.
+- Tutoriais PT 1.36 / EN 1.33.
+
 ## 2.39.1 (14/12/2026)
 
 - `/v1` (legado): `qualified_data/bmobr_qartod` passa a aceitar as estações 21, 47 e 54, que antes recebiam erro 400.

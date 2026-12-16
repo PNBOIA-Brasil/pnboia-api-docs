@@ -1,6 +1,6 @@
 # Tutorial de Uso da API REMObs (com autenticação JWT)
 
-**Versão do documento:** 1.35  ·  **Data:** 2026-12-07  ·  **Contato:** equipe REMObs (pelas issues do repositório público de documentação da API)
+**Versão do documento:** 1.36  ·  **Data:** 2026-12-16  ·  **Contato:** equipe REMObs (pelas issues do repositório público de documentação da API)
 
 > Cópia pública deste tutorial, publicada no repositório de documentação da API (endereço público do servidor de dados, sem as seções de uso interno da equipe). Escrita para a API **2.31.0**; onde uma versão anterior se comporta de outro jeito, o texto diz.
 
@@ -16,6 +16,7 @@ O foco deste documento é cobrir as rotas de:
 - `sailbuoy`: sailbuoys de superfície
 - `argo`: flutuadores ARGO
 - `drifter` - derivadores de superfície (SVP, com e sem âncora de arrasto)
+- `drifting_spotter` - Spotters à deriva da parceria com a SOFAR (ondas, vento, TSM e trajetória; só `dados-integrais`)
 - `public` - estações fundeadas para mapas públicos (a única rota sem token)
 
 ## Início rápido (3 passos)
@@ -101,6 +102,9 @@ Daqui em diante os exemplos usam `$BASE` e `$TOKEN`. Lembre-se de que o **login 
 | argo | `GET /v2/argo/floats/{wmo}/profiles/{cycle}` | Perfil CTD resolvido em profundidade. |
 | drifter | `GET /v2/drifter/registries` | Frota de derivadores (dispositivo, IMEI/WMO, tipo, última posição e status). |
 | drifter | `GET /v2/drifter/observations` | Trajetória de um derivador (posição + TSM por fix), paginada. |
+| drifting_spotter | `GET /v2/drifting_spotter/registries` | Spotters à deriva da parceria com a SOFAR (ID SOFAR, lançamento, última posição, status). **Só `dados-integrais`.** |
+| drifting_spotter | `GET /v2/drifting_spotter/observations` | Registros de um Spotter à deriva (ondas, vento, TSM, posição), paginados. **Só `dados-integrais`.** |
+| drifting_spotter | `GET /v2/drifting_spotter/track` | Trajetória de um Spotter à deriva, uma posição por passo (a vida inteira por padrão). **Só `dados-integrais`.** |
 | public | `GET /public/moored/stations` | Estações fundeadas para mapas públicos (posição, estado, programa). **Sem token.** |
 
 ## Visão Geral
@@ -194,7 +198,7 @@ JWTs têm vida curta (~1 hora). Uma resposta `401 Unauthorized` indica token inv
 
 Ter um token válido (passar pela autenticação) **não** é o mesmo que ter acesso a tudo. A autorização é granular:
 
-- **Permissão por plataforma.** Cada família exige uma permissão específica no token: `/v2/moored` e `/v2/buoys` → `buoys:read`; `/v2/glider` → `glider:read`; `/v2/sailbuoy` → `sailbuoy:read`; `/v2/argo` → `argos:read` (desde a 2.20.1); `/v2/drifter` → `derivadores:read` (desde a 2.21.0). Já **`/v2/variables` exige apenas um token válido** (catálogo compartilhado), e **`/public/*` não exige token**. No ARGO e nos derivadores não há escopo por flutuador ou por derivador. A equipe REMObs define as permissões do seu usuário ao criar a conta; uma rota que o token não pode ler → **403**.
+- **Permissão por plataforma.** Cada família exige uma permissão específica no token: `/v2/moored` e `/v2/buoys` → `buoys:read`; `/v2/glider` → `glider:read`; `/v2/sailbuoy` → `sailbuoy:read`; `/v2/argo` → `argos:read` (desde a 2.20.1); `/v2/drifter` → `derivadores:read` (desde a 2.21.0); `/v2/drifting_spotter` → perfil `dados-integrais` (desde a 2.40.0). Já **`/v2/variables` exige apenas um token válido** (catálogo compartilhado), e **`/public/*` não exige token**. No ARGO e nos derivadores não há escopo por flutuador ou por derivador. A equipe REMObs define as permissões do seu usuário ao criar a conta; uma rota que o token não pode ler → **403**.
 - **Escopo por recurso (ID).** Um token pode ser limitado a um subconjunto de boias/missões. Pedir um `buoy_id`/`registry_id` fora do conjunto permitido → **403**. Por isso o passo 2 do "Fluxo recomendado" diz "descobrir os `buoy_id` que o token pode acessar": a lista pode ser menor que a frota total.
 
 > **Boias com `open_data = FALSE` (acesso restrito).** Algumas boias (ex.: o protótipo SIODOC da Marinha) não são públicas. Para um token **não-admin**: em `/v2/moored/timeseries|observations|adcp|data|metadata`, uma boia restrita retorna **403** (e uma boia inexistente, **404**, são situações distintas); já `/v2/buoys` e `/v2/moored/latest` simplesmente **filtram** essas boias da lista (elas "somem" em vez de dar erro). Admins veem tudo. Exceção (desde a 2.30.0): as bancadas de testes do pátio do CHM (`buoy_id` 100 em diante) também aparecem, nas mesmas rotas, para quem tem a permissão `buoys:benches:read` (concedida junto com o acesso aos dados integrais); as demais boias restritas continuam só para a equipe.
@@ -1508,6 +1512,59 @@ Um `device_id` inexistente retorna `404`.
 - para desenhar a trajetória de deriva no mapa
 - para séries de TSM ao longo da trajetória
 
+### Spotters à deriva (parceria SOFAR)
+
+As rotas `/v2/drifting_spotter/*` servem as boias de ondas Spotter que o REMObs lançou para a **SOFAR Ocean**: as unidades são da SOFAR, que compartilha os dados delas com a conta do REMObs. Elas derivam livres (a maioria no Atlântico Sul e no Oceano Austral) e mandam ondas, vento, temperatura da superfície do mar e posição. O acesso exige login no controle de usuários (JWT) com o perfil **`dados-integrais`**; qualquer outro token recebe `403`, inclusive os tokens antigos da API. Desde a versão 2.40.0. As rotas antigas `/v1/drift/*` foram fechadas na mesma versão.
+
+> **De onde vêm os dados.** Os dados são lidos da API da SOFAR a cada 10 minutos. A SOFAR só serve os **últimos 30 dias** de um Spotter compartilhado, então o histórico anterior só existe aqui. A SOFAR publica ondas, vento, TSM e posição em horários próprios: uma linha pode trazer só parte dos campos. O vento é **estimado pela SOFAR a partir do espectro de ondas** (o Spotter não tem anemômetro). Sem QARTOD.
+
+#### Listar os Spotters à deriva
+
+**Rota:** `GET /v2/drifting_spotter/registries`
+
+**Parâmetros de query:**
+
+- `status` (opcional): `ativa`, `silenciada` ou `sem_dados`
+- `active_only` (opcional): só os Spotters com posição dentro de `active_hours`
+- `active_hours` (opcional): limiar, em horas (padrão `72`, de `1` a `8760`)
+
+**Campos de cada item:** `buoy_id`, `spotter_id` (ID da SOFAR, `SPOT-...`), `model`, `partnership` (sempre `SOFAR`), `deploy_date`, `deploy_latitude`, `deploy_longitude` (ausentes nas unidades lançadas em 2021 e 2022 cujo lançamento nunca foi registrado), `first_date_time`, `last_date_time` (último registro com posição), `last_latitude`, `last_longitude`, `status` e `is_active`. Um Spotter que parou antes de outubro de 2022 não tem registro aqui (`sem_dados`).
+
+```bash
+curl -X GET "$BASE/v2/drifting_spotter/registries?status=ativa" -H "Authorization: Bearer $TOKEN"
+```
+
+#### Registros de um Spotter à deriva
+
+**Rota:** `GET /v2/drifting_spotter/observations`
+
+**Parâmetros de query:**
+
+- `buoy_id` (obrigatório): obtido em `/v2/drifting_spotter/registries`
+- `start_date` / `end_date` (opcionais): janela em UTC. **Sem nenhuma das datas: os 30 dias que terminam no último registro da unidade** (num Spotter que parou, os seus 30 últimos dias de dados)
+- `limit` (opcional, padrão e teto `10000`), `offset` (padrão `0`), `order` (`asc`, padrão, ou `desc`)
+- `response_type` (opcional): `json` (padrão), `csv` (download) ou `html`
+
+**Campos de cada linha:** `date_time`, `latitude`, `longitude`, `sig_wave_height` (m), `peak_wave_period` e `mean_wave_period` (s), `peak_wave_direction` e `wave_from_direction` (graus, direção de onde vêm as ondas), `peak_wave_directional_spread` e `wave_directional_spread` (graus), `wind_speed` (m/s), `wind_from_direction` (graus) e `sea_surface_temperature` (°C). Os nomes seguem as variáveis das fundeadas (`/v2/variables`). `sea_surface_temperature` fora de -2,5 a 40 °C vem `null`: são os códigos de falta de dado do sensor (-19,98 e 61,88) e leituras de casco preso no gelo ou fora d'água.
+
+```bash
+# os últimos 30 dias da boia 144
+curl -X GET "$BASE/v2/drifting_spotter/observations?buoy_id=144" -H "Authorization: Bearer $TOKEN"
+
+# uma janela específica, em CSV
+curl -X GET "$BASE/v2/drifting_spotter/observations?buoy_id=144&start_date=2025-06-01&end_date=2025-06-30&response_type=csv" -H "Authorization: Bearer $TOKEN"
+```
+
+#### Trajetória de um Spotter à deriva
+
+**Rota:** `GET /v2/drifting_spotter/track`
+
+**O que faz:** uma posição a cada `step_hours` (a primeira de cada passo), do primeiro ao último registro por padrão; basta para desenhar a deriva inteira num mapa (cerca de 4 pontos por dia em 4 anos dá menos de 6.000 pontos).
+
+**Parâmetros de query:** `buoy_id` (obrigatório), `start_date` / `end_date` (opcionais), `step_hours` (opcional, padrão `6`, de `1` a `168`), `response_type` (`json`, padrão, ou `csv`). Campos: `date_time`, `latitude`, `longitude`. Alguns Spotters cruzam o meridiano de 180° (a longitude salta de 180 para -180): quebre a linha ali ao desenhar.
+
+Um `buoy_id` inexistente retorna `404` nas duas rotas.
+
 ### Rota pública (sem token)
 
 #### Estações fundeadas para mapas públicos
@@ -1629,7 +1686,10 @@ Um fluxo comum de integração é:
 7. Para derivadores:
    - consultar `/v2/drifter/registries` para descobrir o `device_id`
    - chamar `/v2/drifter/observations` com `device_id`
-8. Se necessário, consultar `GET /v2/{moored,glider,sailbuoy}/metadata` para obter a ficha técnica.
+8. Para os Spotters à deriva (só `dados-integrais`):
+   - consultar `/v2/drifting_spotter/registries` para descobrir o `buoy_id`
+   - chamar `/v2/drifting_spotter/observations` ou `/track` com `buoy_id`
+9. Se necessário, consultar `GET /v2/{moored,glider,sailbuoy}/metadata` para obter a ficha técnica.
 
 ## Observações importantes
 
@@ -1637,7 +1697,7 @@ Um fluxo comum de integração é:
 - **Campo ausente e campo `null` significam a mesma coisa; aceite os dois.** A maioria das rotas descarta as chaves nulas (em uma observação de superfície a chave `depth` em geral **não existe**, em vez de aparecer como `"depth": null`; o mesmo vale para `adjusted_value` quando não há correção), mas algumas enviam `null` (ex.: `water_depth` em `/public/moored/stations`, e alguns exemplos deste tutorial). Em Python, use `linha.get("depth")` e não `linha["depth"]`, que levanta `KeyError`. Nos formatos `csv`/`csv_wide` a coluna existe e vem vazia.
 - Os campos `period.start` e `period.end` nas respostas de `/data` refletem a **janela efetivamente consultada** após aplicação de defaults e do limite de janela. O limite padrão é de **365 dias** e pode ser **ajustado** (ampliado ou reduzido) via **`max_days`** (`1`-**7305** dias / ~20 anos) nos endpoints de janela: `moored/data`, `moored/timeseries`, `moored/observations`, `moored/adcp`, `glider/data` e `sailbuoy/data`. Sem intervalo informado, a janela default é de 10 dias (glider/data usa 1 dia). **`glider/observations` e `sailbuoy/observations` não têm janela default nem `max_days`**, são open-ended, controlados só por `limit`/`offset`.
 - Janelas que excedem o limite são recortadas **mantendo a extremidade mais recente** (`start_date` passa a ser `end_date − limite`), de modo que uma janela longa demais retorna os dados **mais recentes** em vez de um intervalo vazio. Para o histórico completo em uma única chamada, use `max_days`.
-- **`response_type`** não é aceito por toda rota: os endpoints de janela (`/data`) aceitam `json`/`csv_wide`/`netcdf`/`html`; `/timeseries` e `/observations` aceitam `json`/`csv`/`html`; `/metadata` aceita `json`/`txt`. Já `/latest`, `/adcp`, os `registries`, os `variables`, **todas** as rotas `/argo/*` e `/public/moored/stations` são **somente JSON** (um `response_type` enviado a elas é ignorado). `/drifter/observations` aceita `json`/`csv`/`html`.
+- **`response_type`** não é aceito por toda rota: os endpoints de janela (`/data`) aceitam `json`/`csv_wide`/`netcdf`/`html`; `/timeseries` e `/observations` aceitam `json`/`csv`/`html`; `/metadata` aceita `json`/`txt`. Já `/latest`, `/adcp`, os `registries`, os `variables`, **todas** as rotas `/argo/*` e `/public/moored/stations` são **somente JSON** (um `response_type` enviado a elas é ignorado). `/drifter/observations` e `/drifting_spotter/observations` aceitam `json`/`csv`/`html`; `/drifting_spotter/track` aceita `json`/`csv`.
 - **Formato `csv_wide`:** header auto-descritivo + uma coluna por (variável, sensor), nomeada `<variável>__<sensor_slug>` (com sufixo `_<profundidade>m` para dados em bins fixos como ADCP), e uma coluna irmã `flag_<coluna>` carregando o `aggregate_flag`. As colunas são determinadas dinamicamente a partir dos dados da janela. O header auto-descritivo (estação, legenda das colunas, flags) vem em linhas iniciadas por `#`, e eventuais avisos de rodapé também: leia com `pandas.read_csv(arquivo, comment="#")`. Sem o `comment="#"`, o pandas tenta interpretar o header como dado e falha.
 - **`NaN`/±`Inf` nunca chegam ao JSON como `NaN`.** Valores não-finitos em `value`/`adjusted_value`/`raw_value` vêm como `null` (boias fundeadas) ou como campo ausente (JSON de glider e sailbuoy, desde a 2.29.0); um ETL com parse estrito de float deve tratar os dois casos.
 - O campo `units` é uma string de texto livre, em geral em formato simples (`m/s`, `hPa`, `°C`, `dbar`, `°`, `W/m²`), **não** assuma o formato CF com espaço (`m s-1`). Para a grandeza canônica/CF, use o `cf_standard_name`; quando não há nome CF aplicável, o campo é `null`.
@@ -1675,7 +1735,7 @@ Você pode pedir explicitamente a versão sinótica com `synoptic=true`, aceito 
 > Por isso, **verifique o cabeçalho `X-Data-Resolution` na sua primeira chamada**. Se vier `synoptic` e você esperava a série completa, fale com a equipe do REMObs para ajustar as permissões do seu usuário.
 - Erros mais comuns:
   - `401 Unauthorized`: JWT ausente, inválido ou expirado.
-  - `403 Forbidden`: o token não tem a permissão da plataforma (`buoys`/`glider`/`sailbuoy`/`argos`/`derivadores`), está fora do escopo de recursos do token, ou a boia é restrita (`open_data=false`). Ver "Autorização por plataforma e por recurso".
+  - `403 Forbidden`: o token não tem a permissão da plataforma (`buoys`/`glider`/`sailbuoy`/`argos`/`derivadores`, ou o perfil `dados-integrais` nos Spotters à deriva), está fora do escopo de recursos do token, ou a boia é restrita (`open_data=false`). Ver "Autorização por plataforma e por recurso".
   - `404 Not Found`: `buoy_id`, `registry_id`, `wmo`, `device_id` ou `short_name` desconhecido (boia restrita dá `403`, não `404`); na visão pública, também um `register_id` fora dos períodos públicos.
   - `422 Unprocessable Entity`: parâmetro reprovou na validação (pattern, faixa, tipo, ex.: `limit > 10000`, `direction` fora de `^[AD]$`). Nas violações de pattern, faixa e tipo, o `detail` é uma lista com um objeto por violação; os erros que a própria rota levanta (ex.: `Invalid date format: ...`) vêm como um texto único.
 

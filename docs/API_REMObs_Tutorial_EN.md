@@ -1,6 +1,6 @@
 # REMObs API Usage Tutorial (with JWT authentication)
 
-**Document version:** 1.33  ·  **Date:** 2026-12-16  ·  **Contact:** REMObs team (through the issues of the public API documentation repository)
+**Document version:** 1.34  ·  **Date:** 2026-12-17  ·  **Contact:** REMObs team (through the issues of the public API documentation repository)
 
 > Public copy of this tutorial, published in the API documentation repository (public address of the data server, without the team's internal-use sections). Written for API **2.31.0**; where an earlier version behaves differently, the text says so.
 
@@ -1515,7 +1515,7 @@ A nonexistent `device_id` returns `404`.
 
 ### Drifting Spotters (SOFAR partnership)
 
-The `/v2/drifting_spotter/*` routes serve the Spotter wave buoys that REMObs launched for **SOFAR Ocean**: the units belong to SOFAR, which shares their data with the REMObs account. They drift freely (most of them in the South Atlantic and the Southern Ocean) and report waves, wind, sea surface temperature and position. Access requires a login on the user-control service (JWT) with the **`dados-integrais`** profile; any other token receives `403`, including legacy API tokens. Since version 2.40.0. The old `/v1/drift/*` routes were closed in the same version.
+The `/v2/drifting_spotter/*` routes serve the Spotter wave buoys that PNBOIA launched for **SOFAR Ocean**: the units belong to SOFAR, which shares their data with PNBOIA. They drift freely (most of them in the South Atlantic and the Southern Ocean) and report waves, wind, sea surface temperature and position. Access requires a login on the user-control service (JWT) with the **`dados-integrais`** profile; any other token receives `403`, including legacy API tokens. Since version 2.40.0. The old `/v1/drift/*` routes were closed in the same version.
 
 > **Where the data comes from.** The data is read from the SOFAR API every 10 minutes. SOFAR serves only the **last 30 days** of a shared Spotter, so the history before that exists only here. SOFAR publishes waves, wind, SST and position on their own timestamps: a row may carry only some of the fields. The wind is **estimated by SOFAR from the wave spectrum** (the Spotter has no anemometer). No QARTOD.
 

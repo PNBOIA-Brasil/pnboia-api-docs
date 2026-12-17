@@ -1,6 +1,6 @@
 # Tutorial de Uso da API REMObs (com autenticação JWT)
 
-**Versão do documento:** 1.36  ·  **Data:** 2026-12-16  ·  **Contato:** equipe REMObs (pelas issues do repositório público de documentação da API)
+**Versão do documento:** 1.37  ·  **Data:** 2026-12-17  ·  **Contato:** equipe REMObs (pelas issues do repositório público de documentação da API)
 
 > Cópia pública deste tutorial, publicada no repositório de documentação da API (endereço público do servidor de dados, sem as seções de uso interno da equipe). Escrita para a API **2.31.0**; onde uma versão anterior se comporta de outro jeito, o texto diz.
 
@@ -1514,7 +1514,7 @@ Um `device_id` inexistente retorna `404`.
 
 ### Spotters à deriva (parceria SOFAR)
 
-As rotas `/v2/drifting_spotter/*` servem as boias de ondas Spotter que o REMObs lançou para a **SOFAR Ocean**: as unidades são da SOFAR, que compartilha os dados delas com a conta do REMObs. Elas derivam livres (a maioria no Atlântico Sul e no Oceano Austral) e mandam ondas, vento, temperatura da superfície do mar e posição. O acesso exige login no controle de usuários (JWT) com o perfil **`dados-integrais`**; qualquer outro token recebe `403`, inclusive os tokens antigos da API. Desde a versão 2.40.0. As rotas antigas `/v1/drift/*` foram fechadas na mesma versão.
+As rotas `/v2/drifting_spotter/*` servem as boias de ondas Spotter que o PNBOIA lançou para a **SOFAR Ocean**: as unidades são da SOFAR, que compartilha os dados delas com o PNBOIA. Elas derivam livres (a maioria no Atlântico Sul e no Oceano Austral) e mandam ondas, vento, temperatura da superfície do mar e posição. O acesso exige login no controle de usuários (JWT) com o perfil **`dados-integrais`**; qualquer outro token recebe `403`, inclusive os tokens antigos da API. Desde a versão 2.40.0. As rotas antigas `/v1/drift/*` foram fechadas na mesma versão.
 
 > **De onde vêm os dados.** Os dados são lidos da API da SOFAR a cada 10 minutos. A SOFAR só serve os **últimos 30 dias** de um Spotter compartilhado, então o histórico anterior só existe aqui. A SOFAR publica ondas, vento, TSM e posição em horários próprios: uma linha pode trazer só parte dos campos. O vento é **estimado pela SOFAR a partir do espectro de ondas** (o Spotter não tem anemômetro). Sem QARTOD.
 

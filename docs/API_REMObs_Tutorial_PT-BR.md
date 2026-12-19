@@ -1,6 +1,6 @@
 # Tutorial de Uso da API REMObs (com autenticação JWT)
 
-**Versão do documento:** 1.37  ·  **Data:** 2026-12-17  ·  **Contato:** equipe REMObs (pelas issues do repositório público de documentação da API)
+**Versão do documento:** 1.38  ·  **Data:** 2026-12-19  ·  **Contato:** equipe REMObs (pelas issues do repositório público de documentação da API)
 
 > Cópia pública deste tutorial, publicada no repositório de documentação da API (endereço público do servidor de dados, sem as seções de uso interno da equipe). Escrita para a API **2.31.0**; onde uma versão anterior se comporta de outro jeito, o texto diz.
 
@@ -17,7 +17,7 @@ O foco deste documento é cobrir as rotas de:
 - `argo`: flutuadores ARGO
 - `drifter` - derivadores de superfície (SVP, com e sem âncora de arrasto)
 - `drifting_spotter` - Spotters à deriva da parceria com a SOFAR (ondas, vento, TSM e trajetória; só `dados-integrais`)
-- `public` - estações fundeadas para mapas públicos (a única rota sem token)
+- `public` - estações fundeadas do PNBOIA para mapas públicos (a única rota sem token)
 
 ## Início rápido (3 passos)
 
@@ -105,7 +105,7 @@ Daqui em diante os exemplos usam `$BASE` e `$TOKEN`. Lembre-se de que o **login 
 | drifting_spotter | `GET /v2/drifting_spotter/registries` | Spotters à deriva da parceria com a SOFAR (ID SOFAR, lançamento, última posição, status). **Só `dados-integrais`.** |
 | drifting_spotter | `GET /v2/drifting_spotter/observations` | Registros de um Spotter à deriva (ondas, vento, TSM, posição), paginados. **Só `dados-integrais`.** |
 | drifting_spotter | `GET /v2/drifting_spotter/track` | Trajetória de um Spotter à deriva, uma posição por passo (a vida inteira por padrão). **Só `dados-integrais`.** |
-| public | `GET /public/moored/stations` | Estações fundeadas para mapas públicos (posição, estado, programa). **Sem token.** |
+| public | `GET /public/moored/stations` | Estações fundeadas do PNBOIA para mapas públicos (posição e estado). **Sem token.** |
 
 ## Visão Geral
 
@@ -1571,11 +1571,13 @@ Um `buoy_id` inexistente retorna `404` nas duas rotas.
 
 **Rota:** `GET /public/moored/stations`
 
-**O que faz:** retorna uma linha por estação fundeada, com posição nominal, estado, programa e a hora do último dado recebido. É a **única rota da API que não exige token**: foi criada para mapas embutidos em páginas públicas (como o mapa do PNBOIA no site da Marinha), que não podem carregar um token sem expô-lo a qualquer visitante.
+**O que faz:** retorna uma linha por estação fundeada do PNBOIA, com posição nominal, estado, programa e a hora do último dado recebido. É a **única rota da API que não exige token**: foi criada para mapas embutidos em páginas públicas (como o mapa do PNBOIA no site da Marinha), que não podem carregar um token sem expô-lo a qualquer visitante.
+
+**Só estações do PNBOIA (desde a 2.40.1).** As estações do REMObs não entram nesta lista: aparecem em `/v2/buoys`, com token, para os usuários com acesso autorizado a elas.
 
 **Nunca traz medições.** Para dados, use as rotas `/v2/moored/*` com token. A lista também segue as mesmas regras de visibilidade de `/v2/buoys` para um usuário comum: estações restritas (`open_data = false`) não aparecem.
 
-**Campos de cada item:** `id` (o mesmo `buoy_id` das demais rotas), `name`, `local`, `latitude`, `longitude`, `mode` (o modo atual da estação, com as mesmas palavras dos períodos em "Períodos públicos e internos": `FUNDEADA`, `DERIVA`, `LANCAMENTO`, `RECOLHIMENTO`, `MANUTENCAO`, `TESTES`, `GAP`, `INOPERANTE`, `TRANSPORTE`), `buoy_type`, `project` (`PNBOIA` ou `REMOBS`), `deploy_date` (`YYYY-MM-DD`), `water_depth` (m) e `last_date_time` (ISO 8601 em UTC, **com** o sufixo `Z`).
+**Campos de cada item:** `id` (o mesmo `buoy_id` das demais rotas), `name`, `local`, `latitude`, `longitude`, `mode` (o modo atual da estação, com as mesmas palavras dos períodos em "Períodos públicos e internos": `FUNDEADA`, `DERIVA`, `LANCAMENTO`, `RECOLHIMENTO`, `MANUTENCAO`, `TESTES`, `GAP`, `INOPERANTE`, `TRANSPORTE`), `buoy_type`, `project` (sempre `PNBOIA` nesta rota), `deploy_date` (`YYYY-MM-DD`), `water_depth` (m) e `last_date_time` (ISO 8601 em UTC, **com** o sufixo `Z`).
 
 **Exemplo:**
 
@@ -1588,17 +1590,17 @@ curl -X GET "$BASE/public/moored/stations"
 ```json
 [
   {
-    "id": 43,
-    "name": "METOCEAN FOZ DO AMAZONAS",
-    "local": "Campo Morfo, AP",
-    "latitude": 4.0416,
-    "longitude": -47.7224,
+    "id": 44,
+    "name": "TRIAXYS ALCATRAZES",
+    "local": "Arquipélago de Alcatrazes, SP",
+    "latitude": -24.1063,
+    "longitude": -45.6463,
     "mode": "FUNDEADA",
-    "buoy_type": "BMOBR",
-    "project": "REMOBS",
-    "deploy_date": "2026-06-25",
-    "water_depth": 2258,
-    "last_date_time": "2026-10-06T16:00:00Z"
+    "buoy_type": "TRIAXYS",
+    "project": "PNBOIA",
+    "deploy_date": "2025-09-22",
+    "water_depth": null,
+    "last_date_time": "2026-12-19T15:21:40Z"
   }
 ]
 ```

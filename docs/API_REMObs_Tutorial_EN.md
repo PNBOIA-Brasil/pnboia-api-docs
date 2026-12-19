@@ -1,6 +1,6 @@
 # REMObs API Usage Tutorial (with JWT authentication)
 
-**Document version:** 1.34  ·  **Date:** 2026-12-17  ·  **Contact:** REMObs team (through the issues of the public API documentation repository)
+**Document version:** 1.35  ·  **Date:** 2026-12-19  ·  **Contact:** REMObs team (through the issues of the public API documentation repository)
 
 > Public copy of this tutorial, published in the API documentation repository (public address of the data server, without the team's internal-use sections). Written for API **2.31.0**; where an earlier version behaves differently, the text says so.
 
@@ -17,7 +17,7 @@ The focus of this document is to cover the routes for:
 - `argo` - ARGO floats
 - `drifter` - surface drifters (SVP, with and without drogue)
 - `drifting_spotter` - drifting Spotters of the SOFAR partnership (waves, wind, SST and track; `dados-integrais` only)
-- `public` - moored stations for public maps (the only route without a token)
+- `public` - PNBOIA moored stations for public maps (the only route without a token)
 
 ## Quick start (3 steps)
 
@@ -105,7 +105,7 @@ From here on the examples use `$BASE` and `$TOKEN`. Remember that **login is on 
 | drifting_spotter | `GET /v2/drifting_spotter/registries` | Drifting Spotters of the SOFAR partnership (SOFAR id, launch, last position, status). **`dados-integrais` only.** |
 | drifting_spotter | `GET /v2/drifting_spotter/observations` | Records of one drifting Spotter (waves, wind, SST, position), paginated. **`dados-integrais` only.** |
 | drifting_spotter | `GET /v2/drifting_spotter/track` | Track of one drifting Spotter, one position per step (whole life by default). **`dados-integrais` only.** |
-| public | `GET /public/moored/stations` | Moored stations for public maps (position, state, program). **No token.** |
+| public | `GET /public/moored/stations` | PNBOIA moored stations for public maps (position and state). **No token.** |
 
 ## Overview
 
@@ -1572,11 +1572,13 @@ A nonexistent `buoy_id` returns `404` on both routes.
 
 **Route:** `GET /public/moored/stations`
 
-**What it does:** returns one row per moored station, with nominal position, state, program, and the time of the last data received. It is the **only API route that does not require a token**: it was created for maps embedded in public pages (such as the PNBOIA map on the Navy's website), which cannot carry a token without exposing it to every visitor.
+**What it does:** returns one row per PNBOIA moored station, with nominal position, state, program, and the time of the last data received. It is the **only API route that does not require a token**: it was created for maps embedded in public pages (such as the PNBOIA map on the Navy's website), which cannot carry a token without exposing it to every visitor.
+
+**PNBOIA stations only (since 2.40.1).** REMObs stations are not in this list: they appear in `/v2/buoys`, with a token, for users authorized to access them.
 
 **It never returns measurements.** For data, use the `/v2/moored/*` routes with a token. The list also follows the same visibility rules as `/v2/buoys` for a regular user: restricted stations (`open_data = false`) do not appear.
 
-**Fields of each item:** `id` (the same `buoy_id` used by the other routes), `name`, `local`, `latitude`, `longitude`, `mode` (the station's current mode, in the same words as the periods in "Public and internal periods": `FUNDEADA`, `DERIVA`, `LANCAMENTO`, `RECOLHIMENTO`, `MANUTENCAO`, `TESTES`, `GAP`, `INOPERANTE`, `TRANSPORTE`), `buoy_type`, `project` (`PNBOIA` or `REMOBS`), `deploy_date` (`YYYY-MM-DD`), `water_depth` (m), and `last_date_time` (ISO 8601 in UTC, **with** the `Z` suffix).
+**Fields of each item:** `id` (the same `buoy_id` used by the other routes), `name`, `local`, `latitude`, `longitude`, `mode` (the station's current mode, in the same words as the periods in "Public and internal periods": `FUNDEADA`, `DERIVA`, `LANCAMENTO`, `RECOLHIMENTO`, `MANUTENCAO`, `TESTES`, `GAP`, `INOPERANTE`, `TRANSPORTE`), `buoy_type`, `project` (always `PNBOIA` in this route), `deploy_date` (`YYYY-MM-DD`), `water_depth` (m), and `last_date_time` (ISO 8601 in UTC, **with** the `Z` suffix).
 
 **Example:**
 
@@ -1589,17 +1591,17 @@ curl -X GET "$BASE/public/moored/stations"
 ```json
 [
   {
-    "id": 43,
-    "name": "METOCEAN FOZ DO AMAZONAS",
-    "local": "Campo Morfo, AP",
-    "latitude": 4.0416,
-    "longitude": -47.7224,
+    "id": 44,
+    "name": "TRIAXYS ALCATRAZES",
+    "local": "Arquipélago de Alcatrazes, SP",
+    "latitude": -24.1063,
+    "longitude": -45.6463,
     "mode": "FUNDEADA",
-    "buoy_type": "BMOBR",
-    "project": "REMOBS",
-    "deploy_date": "2026-06-25",
-    "water_depth": 2258,
-    "last_date_time": "2026-10-06T16:00:00Z"
+    "buoy_type": "TRIAXYS",
+    "project": "PNBOIA",
+    "deploy_date": "2025-09-22",
+    "water_depth": null,
+    "last_date_time": "2026-12-19T15:21:40Z"
   }
 ]
 ```

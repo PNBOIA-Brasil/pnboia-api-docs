@@ -11,7 +11,7 @@ Este repositório é o endereço único para quem usa a API de dados do REMObs e
 | Documentação interativa | `https://api-boias.remobs.com.br/docs` (Swagger) |
 | Especificação OpenAPI | `https://api-boias.remobs.com.br/openapi.json` (a de cada versão vai anexada à [Release](../../releases) da versão) |
 | Login (token) | `POST https://api-controle-usuarios.remobs.com.br/auth/login` |
-| Rota sem token | `GET /public/moored/stations` (posição e estado das estações, sem medições) |
+| Rota sem token | `GET /public/moored/stations` (posição e estado das estações do PNBOIA, sem medições) |
 | Dashboard | `https://www.dashboard.remobs.com.br` |
 
 O `/v1` antigo (tabelas largas como `bmobr_general`, autenticação por `?token=`) continua respondendo, mas está em descontinuação: não use em integrações novas. A desativação será registrada aqui.
@@ -19,6 +19,8 @@ O `/v1` antigo (tabelas largas como `bmobr_general`, autenticação por `?token=
 ### Acesso
 
 O login é o mesmo do dashboard. O usuário e a senha são fornecidos pela equipe do REMObs, e o auto-cadastro será implementado em breve. O login devolve um token (JWT) que vale cerca de 1 hora e vai no cabeçalho `Authorization: Bearer <token>` de cada chamada. Não grave o token no código: um coletor automático faz o login no início de cada execução, ou de novo ao receber `401`.
+
+A rota sem token lista só as estações do PNBOIA. As estações do REMObs não entram nela: aparecem em `/v2/buoys`, com token, para os usuários com acesso autorizado a elas.
 
 ### Início rápido
 
@@ -34,10 +36,10 @@ curl "https://api-boias.remobs.com.br/v2/buoys" -H "Authorization: Bearer <acces
 
 ## Documentação
 
-- [Tutorial em português](docs/API_REMObs_Tutorial_PT-BR.md) (versão 1.36, também em
+- [Tutorial em português](docs/API_REMObs_Tutorial_PT-BR.md) (versão 1.38, também em
   [PDF](docs/API_REMObs_Tutorial_PT-BR.pdf)): todas as rotas, parâmetros, formatos de resposta (`json`, `csv`,
   `csv_wide`, `netcdf`, `html`), controle de qualidade QARTOD e exemplos com `curl` e Python.
-- [Tutorial em inglês](docs/API_REMObs_Tutorial_EN.md) (versão 1.33, também em [PDF](docs/API_REMObs_Tutorial_EN.pdf)).
+- [Tutorial em inglês](docs/API_REMObs_Tutorial_EN.md) (versão 1.35, também em [PDF](docs/API_REMObs_Tutorial_EN.pdf)).
 - Especificação OpenAPI (`https://api-boias.remobs.com.br/openapi.json`): a descrição completa das rotas e dos campos,
   em JSON, que ferramentas como Swagger, Postman e geradores de código leem direto.
 
@@ -77,6 +79,9 @@ the official reference for the API: what is here prevails over any other documen
 - Login: `POST https://api-controle-usuarios.remobs.com.br/auth/login` with the same credentials as the dashboard
   (`https://www.dashboard.remobs.com.br`); send the returned JWT as `Authorization: Bearer <token>`. To request
   access, open an issue.
+- Route without a token: `GET /public/moored/stations` lists the PNBOIA stations only (position and state, no
+  measurements). REMObs stations are not in it: they appear in `/v2/buoys`, with a token, for users authorized to
+  access them.
 - Tutorial in English: [docs/API_REMObs_Tutorial_EN.md](docs/API_REMObs_Tutorial_EN.md) (also as PDF).
 - Changes: [CHANGELOG.md](CHANGELOG.md) (API), [MUDANCAS_NOS_DADOS.md](MUDANCAS_NOS_DADOS.md) (data, in Portuguese),
   one GitHub Release per production version (Watch > Custom > Releases to be notified), versioning and what we expect

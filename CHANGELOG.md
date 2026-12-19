@@ -5,6 +5,12 @@ correções, requalificações) ficam em [MUDANCAS_NOS_DADOS.md](MUDANCAS_NOS_DA
 `GET https://api-boias.remobs.com.br/changelog` devolve este mesmo arquivo; a versão em produção aparece em
 `/openapi.json` (`info.version`).
 
+## 2.40.1 (19/12/2026)
+
+- `GET /public/moored/stations` (a rota sem token) passa a listar só as estações do PNBOIA. As estações do REMObs
+  aparecem em `/v2/buoys`, com token, para os usuários com acesso autorizado a elas. O formato da resposta não muda.
+- Tutoriais PT 1.38 / EN 1.35.
+
 ## 2.40.0 (16/12/2026)
 
 - Novas rotas `GET /v2/drifting_spotter/registries`, `/observations` e `/track`: os Spotters à deriva da parceria
